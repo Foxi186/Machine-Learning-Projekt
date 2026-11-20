@@ -1,0 +1,3 @@
+# Keep the original dataset and the submission archive byte-identical
+data/** -text
+submission/** binary
