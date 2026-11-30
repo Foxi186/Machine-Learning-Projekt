@@ -28,9 +28,9 @@ pd.read_csv('data/apartments_for_rent_classified_10K.csv', sep=';', encoding='cp
 | Ridge + polynomial features | $313 | $583 | 0.55 |
 | kNN (k = 7, distance) | $302 | $545 | 0.61 |
 | Decision Tree (depth 15, leaf 5) | $290 | $512 | 0.65 |
-| **MLP (128 neurons, alpha 0.01)** | **$285** | **$501** | **0.67** |
+| **Random Forest (100 trees, fully grown)** | **$244** | **$483** | **0.69** |
 
-The MLP was selected by 5-fold cross-validation on the training set. It reduces the mean absolute error by 47 % compared with the baseline.
+The Random Forest was selected by 5-fold cross-validation on the training set (CV MAE $253 vs. $311–$324 for the other models). It reduces the mean absolute error by 54 % compared with the baseline.
 
 ## How to run
 
@@ -45,7 +45,7 @@ jupyter notebook rental_price_prediction.ipynb
 
 **Windows note:** create the virtual environment in a short path (e.g. `C:\ml\.venv`). scikit-learn contains files with long names, and installing into a very deep folder can exceed the Windows path limit of 260 characters (`ModuleNotFoundError` inside `sklearn`).
 
-Then run *Kernel → Restart & Run All*. The notebook needs about 3 minutes on a laptop. All paths are relative and `random_state=42` is used everywhere. Figures are written to `figures/`.
+Then run *Kernel → Restart & Run All*. The notebook needs about 2–4 minutes on a laptop. All paths are relative and `random_state=42` is used everywhere. Figures are written to `figures/`.
 
 To execute the notebook without opening it:
 
@@ -80,6 +80,6 @@ To rebuild the slides from the figures: `python presentation/build_presentation.
 |---|---|---|
 | 1 Use / Business Case, dataset overview | 1–3 | Simon Fuchs |
 | 2 Nature of the Data | 4–6 | Moritz Schnetzer |
-| 3 Preprocessing and Transformation | 7–8 | Nils Gall |
-| 4 Data Mining, 5 Parameter Tuning | 9–11 | Theresia Fischer |
-| 6 Evaluation, 7 Discussion | 12–15 | Florian Andreas Knaak |
+| 3 Preprocessing and Transformation, 4 Data Mining (model overview) | 7–9 | Nils Gall |
+| 5 Parameter Tuning, three model families compared | 10–12 | Theresia Fischer |
+| 6 Evaluation, 7 Discussion | 13–16 | Florian Andreas Knaak |
