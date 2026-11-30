@@ -62,9 +62,11 @@ To rebuild the slides from the figures: `python presentation/build_presentation.
 ├── data/                           # UCI dataset, 10K version
 ├── figures/                        # all plots from the notebook (used in the slides)
 ├── presentation/
-│   ├── presentation.pptx           # slides with speaker notes (presenter per slide)
+│   ├── presentation.pptx           # slides with speaker notes (presenter per slide) – submitted version
 │   ├── presentation.pdf
-│   └── build_presentation.py       # python-pptx script that builds the PPTX
+│   ├── build_presentation.py       # python-pptx script that builds the PPTX
+│   ├── presentation_de.pptx/.pdf   # German version for studying and rehearsing (not for submission)
+│   └── build_presentation_de.py
 ├── docs/
 │   └── qa_preparation.md           # likely questions and short answers, by chapter
 ├── submission/
