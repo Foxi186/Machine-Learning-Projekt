@@ -335,7 +335,7 @@ page_number(s, n)
 notes(s, 'Moritz Schnetzer', """
 Wir fangen mit der Zielgröße an. Die meisten Wohnungen kosten zwischen 800 und 2.000 Dollar, aber ein langer Ausläufer teurer Wohnungen zieht den Mittelwert über den Median. Die Schiefe liegt bei etwa 14.
 Nach einer Log-Transformation, rechts, ist die Verteilung fast symmetrisch. Deshalb trainieren wir unsere Modelle auf dem logarithmierten Preis und rechnen die Vorhersagen zurück in Dollar.
-Diese Entscheidung haben wir auch mit Kreuzvalidierung geprüft; Nils zeigt gleich das Ergebnis.
+Diese Entscheidung haben wir auch mit Kreuzvalidierung geprüft: Bei der linearen Regression sank der mittlere Fehler von 371 auf 323 Dollar.
 """)
 
 # 5 ---------------------------------------------------------------- Lage
@@ -390,101 +390,21 @@ Zweitens unmögliche Einträge, etwa ein Studio für 52.500 Dollar oder eine Woh
 Drittens, und am wichtigsten, Data Leakage: price_display ist eine Kopie des Preises, und die Beschreibung enthält in 70 Prozent der Anzeigen den genauen Preis. Beides haben wir gestrichen, sonst würde das Modell die Antwort einfach ablesen. Nils macht weiter.
 """)
 
-# 7 ---------------------------------------------------------------- Bereinigung + Features
+# 7 ---------------------------------------------------------------- Modelle
 s = new_slide()
 n = next_page()
-title(s, 'Vorverarbeitung: Bereinigung und neue Features')
-text(s, 0.6, 1.5, 12, 0.4, 'Zeilenfilter: wir entfernen nur 11 von 10.000 Inseraten', size=18, bold=True, color=NAVY)
-steps = [('10.000', 'Rohdaten'), ('9.998', 'nur Monatspreise'), ('9.994', 'nur Apartments'),
-         ('9.990', 'plausibler Preis pro sqft'), ('9.989', 'ohne Duplikat')]
-for i, (num, lab) in enumerate(steps):
-    x = 0.6 + i * 2.48
-    rect(s, x, 2.0, 2.15, 1.25, TINT if i < 4 else BLUE)
-    text(s, x + 0.15, 2.08, 1.85, 0.55, num, size=24, bold=True, color=BLUE if i < 4 else WHITE, align=PP_ALIGN.CENTER)
-    text(s, x + 0.1, 2.65, 1.95, 0.5, lab, size=13, color=INK if i < 4 else WHITE, align=PP_ALIGN.CENTER)
-    if i < 4:
-        arrow(s, x + 2.19, 2.47, 0.25, 0.3)
-text(s, 0.6, 3.55, 6, 0.4, 'Feature Engineering', size=18, bold=True, color=NAVY)
-bullets(s, 0.6, 4.0, 6.0, 2.7, [
-    [('27 Ausstattungs-Flags', {'bold': True}), (' (0/1) + Anzahl der Ausstattungsmerkmale', {})],
-    [('log(square_feet)', {'bold': True}), (': Log-Preis hängt linear von der Log-Größe ab', {})],
-    [('pets_allowed', {'bold': True}), (': fehlend → „Not specified“', {})],
-    [('Vor jedem Split mischen', {'bold': True}), (': die Datei ist nach Größe sortiert!', {})],
-], size=15)
-text(s, 7.05, 3.55, 5.7, 0.4, 'Gestrichene Spalten', size=18, bold=True, color=NAVY)
-rect(s, 7.05, 4.0, 5.7, 2.3, TINT)
-text(s, 7.3, 4.12, 5.3, 2.4, [
-    [('price_display, title, body', {'bold': True}), ('  Leakage', {'color': ORANGE, 'bold': True})],
-    [('id', {'bold': True}), ('  Kennung ohne Bedeutung', {})],
-    [('currency, fee, category, price_type', {'bold': True}), ('  konstant', {})],
-    [('cityname, address', {'bold': True}), ('  > 1.500 Werte → Koordinaten', {})],
-    [('time', {'bold': True}), ('  nur das Sammeldatum', {})],
-], size=14, spacing=6)
-tracker(s, 3)
-page_number(s, n)
-notes(s, 'Nils Gall', """
-Zuerst haben wir die Zeilen bereinigt: nur Monatspreise, nur Apartments, ohne die unmöglichen Einträge und ohne ein Duplikat. Insgesamt haben wir nur 11 von 10.000 Anzeigen entfernt, denn Bereinigung soll Fehler beheben und keine schwierigen Fälle wegwerfen.
-Dann haben wir Features erzeugt. Aus der Ausstattungsliste wurden 27 Ja-Nein-Spalten plus eine Anzahl, wir nutzen den Logarithmus der Größe, und eine fehlende Haustierregel ist eine eigene Kategorie.
-Eine Überraschung: Die Datei ist nach Größe sortiert. Ohne Mischen würden alle großen Wohnungen im Testset landen.
-""")
-
-# 8 ---------------------------------------------------------------- Pipeline
-s = new_slide()
-n = next_page()
-title(s, 'Eine Pipeline für alles, nur auf Trainingsdaten angepasst')
-subtitle(s, 'scikit-learn Pipeline + ColumnTransformer: keine Information aus den Testdaten gelangt ins Modell')
-rect(s, 0.6, 2.85, 1.85, 1.6, NAVY)
-text(s, 0.7, 2.95, 1.65, 1.4, [[('Inserat', {'bold': True, 'size': 17})], [('37 Features', {'size': 14})]], color=WHITE,
-     align=PP_ALIGN.CENTER, anchor=MSO_ANCHOR.MIDDLE)
-lanes = [
-    ('Numerisch (6)', 'Median-Imputation → (Polynomterme) → StandardScaler'),
-    ('Nominal (4)', '„missing“ ergänzen → One-Hot-Encoding (selten < 20 → „infrequent“)'),
-    ('Ausstattung (27)', 'schon 0/1 → passthrough'),
-]
-arrow(s, 2.55, 3.47, 0.4, 0.36)
-rect(s, 3.05, 1.85, 5.1, 3.6, TINT)
-text(s, 3.25, 1.92, 4.7, 0.4, 'ColumnTransformer', size=15, bold=True, color=NAVY)
-for i, (head, body) in enumerate(lanes):
-    y = 2.4 + i * 1.0
-    rect(s, 3.25, y, 4.7, 0.85, WHITE)
-    text(s, 3.4, y + 0.06, 4.45, 0.75, [[(head, {'bold': True, 'color': BLUE, 'size': 14})], [(body, {'size': 13})]])
-arrow(s, 8.25, 3.47, 0.4, 0.36)
-rect(s, 8.75, 2.3, 2.15, 2.7, BLUE)
-text(s, 8.85, 2.4, 1.95, 2.5, [[('Modell', {'bold': True, 'size': 17})], [('trainiert auf log(price)', {'size': 13})],
-                                [('exp() rechnet die Prognose zurück in Dollar', {'size': 13})]],
-     color=WHITE, align=PP_ALIGN.CENTER, anchor=MSO_ANCHOR.MIDDLE, spacing=6)
-arrow(s, 11.0, 3.47, 0.4, 0.36)
-rect(s, 11.5, 2.85, 1.25, 1.6, NAVY)
-text(s, 11.55, 2.95, 1.15, 1.4, [[('Miete', {'bold': True, 'size': 17})], [('in $', {'size': 14})]], color=WHITE,
-     align=PP_ALIGN.CENTER, anchor=MSO_ANCHOR.MIDDLE)
-bullets(s, 0.6, 5.6, 12.2, 1.2, [
-    [('Warum skalieren? ', {'bold': True}), ('kNN nutzt Abstände und Ridge bestraft Gewichte; Bäume und Wälder brauchen es nicht, es schadet aber nicht.', {})],
-    [('Warum Log-Zielwert? ', {'bold': True}), ('5-fache CV: lineare Regression MAE 371 $ → 323 $, R² 0,54 → 0,61.', {})],
-], size=14, spacing=4)
-tracker(s, 3)
-page_number(s, n)
-notes(s, 'Nils Gall', """
-Alles, was aus den Daten lernt, steckt in einer einzigen scikit-learn-Pipeline, wie in unseren Übungen. Numerische Features bekommen für fehlende Werte den Median und werden standardisiert; nominale Features wie der Bundesstaat werden One-Hot-kodiert, weil Bundesstaaten keine Reihenfolge haben; die Ausstattungs-Flags gehen unverändert durch.
-Der entscheidende Punkt: Median, Skalierung und Kategorien werden nur aus den Trainingsdaten gelernt, auch in jedem einzelnen Fold der Kreuzvalidierung. So kann nichts aus den Testdaten durchsickern.
-Zum Schluss lernt das Modell den logarithmierten Preis, und exp rechnet die Vorhersagen zurück in Dollar. Bei der linearen Regression sank der Fehler dadurch von 371 auf 323 Dollar.
-""")
-
-# 9 ---------------------------------------------------------------- Modelle
-s = new_slide()
-n = next_page()
-title(s, 'Sechs Regressionsansätze, von einfach bis flexibel')
-subtitle(s, 'Aus Vorlesung 3 und 6 · verglichen mit denselben Features und denselben CV-Folds')
+title(s, 'Vier Modelle gegen eine Baseline, von einfach bis flexibel')
+subtitle(s, 'Aus Vorlesung 3 und 6 · alle auf log(price) trainiert, mit denselben Features und denselben CV-Folds')
 models = [
     ('Baseline', 'Mittelwert / Median', 'Sagt für jede Wohnung dieselbe Miete vorher. Jedes Modell muss sie schlagen.'),
     ('Lineare Regression', 'kleinste Quadrate', 'Einfach und interpretierbar. Wie weit kommt man mit einem linearen Zusammenhang?'),
-    ('Ridge + Polynom', 'L2-Strafterm', 'Kommt mit korrelierten Größen-Features klar; Polynomterme erlauben Nichtlinearität.'),
     ('kNN-Regression', 'k Nachbarn', 'Mittlere Miete der ähnlichsten Wohnungen („Vergleichsobjekte“).'),
     ('Entscheidungsbaum', 'Regressionsbaum', 'Lernt Regeln und Wechselwirkungen wie Größe × Bundesstaat; leicht erklärbar.'),
     ('Random Forest', 'Ensemble aus Bäumen', 'Mittel aus 100 Bäumen auf Zufallsstichproben; meist besser als ein Baum (Vorl. 3).'),
 ]
 for i, (head, tag, body) in enumerate(models):
     col, row = i % 3, i // 3
-    x, y = 0.6 + col * 4.1, 1.7 + row * 2.25
+    x, y = 0.6 + col * 4.1 + row * 2.05, 1.7 + row * 2.25   # 3 Karten oben, 2 zentriert darunter
     rect(s, x, y, 3.95, 2.05, TINT if i else PILL)
     circle(s, x + 0.25, y + 0.25, 0.55, GREY if i == 0 else BLUE, str(i), size=17)
     text(s, x + 0.95, y + 0.22, 2.9, 0.4, head, size=18, bold=True, color=NAVY)
@@ -496,13 +416,13 @@ text(s, 0.6, 6.3, 12.2, 0.35, [[('Hauptmetrik: ', {'bold': True}),
 tracker(s, 4)
 page_number(s, n)
 notes(s, 'Nils Gall', """
-Auf dieser Pipeline haben wir sechs Ansätze aus den Vorlesungen verglichen. Die Baseline sagt für alle dieselbe Miete vorher.
-Die lineare Regression ist einfach und interpretierbar. Ridge ergänzt einen Strafterm, der bei den korrelierten Größen-Features hilft, und Polynomterme erlauben gekrümmte Zusammenhänge.
+Wir haben vier Modelle aus den Vorlesungen gegen eine Baseline verglichen. Alle bekommen dieselben Features und lernen den logarithmierten Preis; die Vorhersagen werden zurück in Dollar gerechnet. Die Baseline sagt für alle dieselbe Miete vorher.
+Die lineare Regression ist einfach und interpretierbar: Sie zeigt, wie weit man mit einem linearen Zusammenhang kommt.
 kNN mittelt die Miete der ähnlichsten Wohnungen, so wie ein Makler mit Vergleichsobjekten arbeitet. Der Entscheidungsbaum lernt Regeln wie „in Kalifornien und groß“. Und der Random Forest aus Vorlesung 3 kombiniert 100 solcher Bäume und mittelt ihre Vorhersagen.
 Unsere Hauptmetrik ist der mittlere absolute Fehler in Dollar, weil er leicht zu erklären ist. Theresia erklärt, wie wir die Modelle getunt haben.
 """)
 
-# 10 --------------------------------------------------------------- Tuning
+# 8 ---------------------------------------------------------------- Tuning
 s = new_slide()
 n = next_page()
 title(s, 'Tuning: Grid Search mit 5-facher CV auf den Trainingsdaten')
@@ -519,12 +439,11 @@ text(s, 0.6, 5.4, 4.4, 1.4, 'GridSearchCV testet jede Kombination, wählt den kl
      size=14)
 rows = [
     ('Modell', 'Suchraum', 'Beste Parameter', 'CV-MAE Standard → getunt'),
-    ('Ridge + Polynom', 'degree 1–3, alpha 0,1–100', 'degree 2, alpha 0,1', '324 $ → 317 $'),
     ('kNN', 'k 1–20, uniform/distance', 'k = 7, distance', '324 $ → 311 $'),
     ('Entscheidungs­baum', 'max_depth 3–None, min_samples_leaf 1–50', 'Tiefe 15, Blatt 5', '346 $ → 312 $'),
     ('Random Forest', '100 Bäume; max_depth 10–None, min_samples_leaf 1–5', 'Tiefe None, Blatt 1', '256 $ → 253 $'),
 ]
-tbl = s.shapes.add_table(len(rows), 4, Inches(5.3), Inches(1.55), Inches(7.45), Inches(3.4)).table
+tbl = s.shapes.add_table(len(rows), 4, Inches(5.3), Inches(1.55), Inches(7.45), Inches(2.8)).table
 for j, wdt in enumerate([1.75, 2.55, 1.6, 1.55]):
     tbl.columns[j].width = Inches(wdt)
 for i, row in enumerate(rows):
@@ -554,7 +473,7 @@ Auf den übrigen 80 Prozent lief eine Grid Search mit 5-facher Kreuzvalidierung,
 Tuning hat jedes Modell verbessert, am stärksten den Baum, von 346 auf 312 Dollar. Der Random Forest liegt mit 253 Dollar weit vorne. Sein Vorsprung ist fast viermal so groß wie die Schwankung zwischen den Folds, das ist also kein Zufall.
 """)
 
-# 11 --------------------------------------------------------------- Overfitting
+# 9 ---------------------------------------------------------------- Overfitting
 s = new_slide()
 n = next_page()
 title(s, 'Overfitting: ein tiefer Baum lernt auswendig')
@@ -572,7 +491,7 @@ Rechts verhindern mindestens fünf Wohnungen pro Blatt, dass der Baum einzelne A
 Der Random Forest geht den umgekehrten Weg: Er behält solche tiefen Bäume, mittelt aber hundert davon.
 """)
 
-# 12 --------------------------------------------------------------- drei Modellfamilien
+# 10 --------------------------------------------------------------- drei Modellfamilien
 s = new_slide()
 n = next_page()
 title(s, 'Drei Modellfamilien: von der Geraden zum Wald')
@@ -598,7 +517,7 @@ Der Random Forest hat die schmalste Punktwolke. Jeder seiner 100 Bäume sieht ei
 Alle drei unterschätzen die teuersten Wohnungen. Florian zeigt die finalen Testergebnisse.
 """)
 
-# 12 --------------------------------------------------------------- Ergebnisse
+# 11 --------------------------------------------------------------- Ergebnisse
 s = new_slide()
 n = next_page()
 title(s, 'Testset: der Random Forest ist klar am besten')
@@ -608,18 +527,18 @@ stat(s, x, 1.55, 3.2, '244 $', 'MAE des Waldes (Baseline: 535 $)')
 stat(s, x, 2.95, 3.2, '0,69', 'R² (Anteil erklärter Varianz)')
 stat(s, x, 4.35, 3.2, '−54 %', 'Fehler im Vergleich zur Median-Baseline', value_color=ORANGE)
 bullets(s, 0.6, 5.3, 8.9, 1.5, [
-    'Der Mittelwert aus 100 Bäumen senkt den Fehler eines Einzelbaums um 46 $; alle Einzelmodelle landen bei 290–315 $.',
+    'Der Mittelwert aus 100 Bäumen senkt den Fehler eines Einzelbaums um 46 $; alle Einzelmodelle landen bei 290–312 $.',
     'Kehrseite: ein Wald aus 100 Bäumen ist einem Vermieter schwerer zu erklären als ein einzelner Baum.',
 ], size=14, spacing=5)
 tracker(s, 6)
 page_number(s, n)
 notes(s, 'Florian Andreas Knaak', """
 Auf dem unberührten Testset ist der Random Forest, den wir per Kreuzvalidierung ausgewählt haben, ebenfalls am besten: im Mittel 244 Dollar daneben, mit einem R-Quadrat von 0,69. Die Baseline liegt 535 Dollar daneben, wir haben den Fehler also um 54 Prozent gesenkt.
-Alle Einzelmodelle landen zwischen 290 und 315 Dollar; der Mittelwert aus 100 Bäumen spart gegenüber dem besten Einzelbaum weitere 46 Dollar.
+Alle Einzelmodelle landen zwischen 290 und 312 Dollar; der Mittelwert aus 100 Bäumen spart gegenüber dem besten Einzelbaum weitere 46 Dollar.
 Der Preis dafür: Einen Wald aus 100 Bäumen kann man nicht Schritt für Schritt erklären wie einen einzelnen Baum.
 """)
 
-# 13 --------------------------------------------------------------- Fehler
+# 12 --------------------------------------------------------------- Fehler
 s = new_slide()
 n = next_page()
 title(s, 'Wo das Modell scheitert: sehr günstige und Luxuswohnungen')
@@ -635,14 +554,14 @@ Wo liegt das Modell daneben? Die Vorhersagen folgen der Diagonalen, und 71 Proze
 Die Fehler wachsen mit dem Preis. Zwischen 1.000 und 1.500 Dollar, wo die meisten Daten liegen, beträgt der relative Fehler nur 12 Prozent. Luxuswohnungen über 3.000 Dollar werden um etwa 1.180 Dollar unterschätzt, weil es wenige Beispiele gibt und Dinge wie Aussicht oder Renovierung nicht in den Daten stehen.
 """)
 
-# 14 --------------------------------------------------------------- Diskussion
+# 13 --------------------------------------------------------------- Diskussion
 s = new_slide()
 n = next_page()
 title(s, 'Diskussion: nützlicher Preischeck, begrenzt durch die Daten')
 text(s, 0.6, 1.45, 6.3, 0.4, 'Wie gut, wie schwer?', size=18, bold=True, color=NAVY)
 bullets(s, 0.6, 1.9, 6.3, 2.75, [
     'Gut genug für einen Preisvorschlag und zum Markieren verdächtiger Anzeigen, nicht für exakte Preise',
-    'Die Modellwahl zählt (Einzelmodelle 290–315 $, Wald 244 $), aber ca. 30 % der Varianz bleiben unerklärt',
+    'Die Modellwahl zählt (Einzelmodelle 290–312 $, Wald 244 $), aber ca. 30 % der Varianz bleiben unerklärt',
     'Fehlende Preistreiber: genaue Adresse, Baujahr, Zustand, Stockwerk, Möblierung',
     'Keine veröffentlichten Preis-Ergebnisse zu diesem Datensatz (ein GitHub-Projekt sagt stattdessen die Fläche vorher)',
 ], size=14, spacing=6)
@@ -659,11 +578,11 @@ tracker(s, 7)
 page_number(s, n)
 notes(s, 'Florian Andreas Knaak', """
 Das Modell ist also gut genug für einen Preisvorschlag und um verdächtige Anzeigen zu markieren, aber nicht für exakte Preise.
-Die Modellwahl zählt: Einzelmodelle landen zwischen 290 und 315 Dollar, der Wald bei 244. Aber etwa 30 Prozent der Varianz bleiben unerklärt, weil wir weder die genaue Adresse noch das Alter oder den Zustand des Gebäudes kennen. Veröffentlichte Preis-Ergebnisse zu diesem Datensatz haben wir nicht gefunden, deshalb ist die Baseline unser Vergleichsmaßstab.
+Die Modellwahl zählt: Einzelmodelle landen zwischen 290 und 312 Dollar, der Wald bei 244. Aber etwa 30 Prozent der Varianz bleiben unerklärt, weil wir weder die genaue Adresse noch das Alter oder den Zustand des Gebäudes kennen. Veröffentlichte Preis-Ergebnisse zu diesem Datensatz haben wir nicht gefunden, deshalb ist die Baseline unser Vergleichsmaßstab.
 Nächste Schritte: Die Lernkurve fällt noch, also sollte die 100K-Version helfen, zusammen mit besseren Lagedaten und den Texten ohne Preis.
 """)
 
-# 15 --------------------------------------------------------------- Danke
+# 14 --------------------------------------------------------------- Danke
 s = new_slide(dark=True)
 n = next_page()
 text(s, 0.8, 0.9, 11.5, 1.0, 'Danke! Fragen?', size=46, bold=True, color=WHITE)
@@ -745,7 +664,7 @@ for i, row in enumerate([('Attribut', 'Bedeutung', 'Skala', 'Verwendung im Model
 
 # B2 Korrelation + Größe
 s = backup('Korrelationen: Größen-Features überlappen, Lage wirkt nicht linear', 2, 'Moritz Schnetzer', """
-Log-Größe, Schlafzimmer und Bäder korrelieren untereinander mit etwa 0,7. Das ist Multikollinearität und ein Grund für Ridge. Breiten- und Längengrad hängen kaum linear mit dem Preis zusammen, weil die teuren Regionen an beiden Küsten liegen. Studios haben einen höheren Median als Wohnungen mit einem Schlafzimmer, weil 27 Prozent der Studios in Kalifornien liegen. Der senkrechte Streifen bei 250 Quadratfuß ist vermutlich ein Standardwert von RentLingo (131 Inserate).
+Log-Größe, Schlafzimmer und Bäder korrelieren untereinander mit etwa 0,7. Das ist Multikollinearität: Die einzelnen Gewichte der linearen Regression werden dadurch instabil und schwer zu deuten. Breiten- und Längengrad hängen kaum linear mit dem Preis zusammen, weil die teuren Regionen an beiden Küsten liegen. Studios haben einen höheren Median als Wohnungen mit einem Schlafzimmer, weil 27 Prozent der Studios in Kalifornien liegen. Der senkrechte Streifen bei 250 Quadratfuß ist vermutlich ein Standardwert von RentLingo (131 Inserate).
 """)
 picture(s, '07_correlation.png', 0.6, 1.3, w=5.0, h=5.4)
 picture(s, '03_price_vs_size.png', 5.9, 1.6, w=6.85, h=4.8)

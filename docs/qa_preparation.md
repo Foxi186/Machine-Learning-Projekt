@@ -6,8 +6,8 @@ Key numbers to know by heart:
 * 10,000 listings, 22 attributes → 9,989 after cleaning, 37 features → 88 columns after one-hot encoding
 * Train 7,991 / test 1,998 (80/20, `random_state=42`), 5-fold CV on the training set
 * Best model **Random Forest**: test **MAE $244, RMSE $483, R² 0.69**; median baseline MAE $535 → **−54 %**
-* CV MAE on the training set: Random Forest $253 (± $15 between folds) vs. kNN $311, tree $312, Ridge+poly $317, linear $323
-* Test MAE of the others: decision tree $290 (R² 0.65), kNN $302, Linear $312, Ridge+poly $313
+* CV MAE on the training set: Random Forest $253 (± $15 between folds) vs. kNN $311, tree $312, linear $323
+* Test MAE of the others: decision tree $290 (R² 0.65), kNN $302, linear $312
 
 ---
 
@@ -54,7 +54,7 @@ It applies different transformations to different column groups and concatenates
 `state`, `source`, `pets_allowed` are nominal: there is no order. Numbers 1, 2, 3 would invent an order and distances (bad for kNN, linear models). `has_photo` could be ordinal, but with 3 values one-hot loses nothing. Rare categories (< 20 listings) are combined into "infrequent", and unknown categories in the test set are handled without errors.
 
 **Q13. Why do you scale the features? Does the tree need it?**
-kNN uses distances (otherwise square feet would dominate) and Ridge penalizes weights (needs comparable scales). Trees and random forests split on single features and do not need scaling, but it does not hurt them. The same preprocessing for all models keeps the comparison fair.
+kNN uses distances (otherwise features with large ranges would dominate). Linear regression gives the same predictions with or without scaling. Trees and random forests split on single features and do not need scaling, but it does not hurt them. The same preprocessing for all models keeps the comparison fair.
 
 **Q14. Why did you drop `cityname`? Isn't the city important?**
 It has 1,574 values, many with only 1–2 listings. One-hot encoding would create > 1,500 sparse columns that the models cannot learn from. Latitude/longitude and state describe the location more compactly. Target encoding of the city (inside the CV) is a possible next step.
@@ -68,13 +68,16 @@ Yes, and so does our `KFold(shuffle=True)`. We point it out because the file is 
 ## 4. Data Mining (Nils)
 
 **Q17. Why these models?**
-They are the regression methods of lecture 6 plus the Random Forest from lecture 3, from simple (high bias) to flexible: linear regression, Ridge with polynomial features, kNN, regression tree, random forest. The baseline (DummyRegressor) shows what "no knowledge" achieves.
+They are the regression methods of lecture 6 plus the Random Forest from lecture 3, from simple (high bias) to flexible: linear regression, kNN, regression tree, random forest. The baseline (DummyRegressor) shows what "no knowledge" achieves.
 
 **Q17a. Why no neural network (MLP)?**
 The lecturer advised us to keep the model set simple. An MLP is hard to explain (black box) and needs much more tuning (architecture, learning rate, regularization). The random forest is easier to justify from the lecture and performs well on tabular data like ours.
 
 **Q17b. Random Forest was taught for classification. How does it work for regression?**
 Exactly the same way: many trees, each trained on a bootstrap sample of the data (bagging) and with a random subset of the features at each split (lecture 3). The only difference: instead of a majority vote, the forest takes the **average** of the trees' predictions. Each tree is a regression tree (splits that reduce the MSE, leaf = mean price).
+
+**Q17c. Why no Ridge regression, although size, bedrooms and bathrooms are correlated?**
+Multicollinearity makes the single weights of linear regression unstable, but it hardly hurts the predictions. With about 8,000 training rows and 88 columns linear regression does not overfit; its problem is bias (it cannot learn interactions such as size × location). A penalty does not fix that, the tree models do. We tested Ridge in an earlier version: with default settings its CV MAE was the same as plain linear regression ($324 vs. $323), so we kept the model set small.
 
 **Q18. Why MAE as main metric and not RMSE or R²?**
 MAE is in dollars and easy to explain ("$244 off on average"). It is less dominated by the few luxury apartments than RMSE. We still report RMSE (punishes large errors) and R² (share of explained variance), like exercise 5.
@@ -83,7 +86,7 @@ MAE is in dollars and easy to explain ("$244 off on average"). It is less domina
 `DummyRegressor` that always predicts the mean or median rent of the training data. Without a baseline, an MAE of $244 has no meaning. With it we can say: 54 % less error than knowing nothing.
 
 **Q20. Does kNN interpolate or extrapolate? Why does it matter here?**
-kNN, trees and random forests interpolate: they can never predict more than the most expensive training apartments (the forest's highest cross-validated prediction is about $10,400, although rents go up to $25,000). Linear models extrapolate (lecture 6). Our Ridge model with polynomial terms predicted up to $23,000 for a few test listings, which is why its test RMSE is high.
+kNN, trees and random forests interpolate: they can never predict more than the most expensive training apartments (the forest's highest cross-validated prediction is about $10,400, although rents go up to $25,000). Linear regression extrapolates (lecture 6): for unusual inputs it can predict rents outside the training range.
 
 ## 5. Parameter Tuning and model comparison (Theresia)
 
@@ -97,7 +100,7 @@ The lecture recommends a fixed holdout split for large datasets (> 5,000 rows), 
 Without pruning (`min_samples_leaf=1`, no depth limit) the training MAE goes to ~$0: every leaf memorizes single apartments, outliers included. The validation MAE stops improving at depth ~12–15 and then gets worse. That is high variance. Our tuned tree uses `max_depth=15` and at least 5 apartments per leaf (pre-pruning).
 
 **Q24. What are the best parameters of each model?**
-Ridge: degree 2, alpha 0.1 · kNN: k = 7, weights = distance · Tree: max_depth 15, min_samples_leaf 5 · Random Forest: 100 trees, `max_features=0.33` (fixed), best `max_depth=None` and `min_samples_leaf=1`, i.e. fully grown trees.
+Linear regression: no hyperparameters · kNN: k = 7, weights = distance · Tree: max_depth 15, min_samples_leaf 5 · Random Forest: 100 trees, `max_features=0.33` (fixed), best `max_depth=None` and `min_samples_leaf=1`, i.e. fully grown trees.
 
 **Q24a. Why did you fix `n_estimators=100` and `max_features=0.33` instead of tuning them?**
 More trees only make the average more stable; they do not cause overfitting, they just cost run time. `max_features=0.33` makes the trees more different from each other (the "random" in random forest). In a pre-test, using all features per split gave about the same error but took more than twice as long. Fixing both keeps the notebook fast on a laptop.

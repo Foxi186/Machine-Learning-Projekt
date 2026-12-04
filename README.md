@@ -4,7 +4,7 @@ Group project for the course **Machine Learning** (HWS 2026/2027, Yannik Hahn, H
 
 **Group 5:** Simon Fuchs · Moritz Schnetzer · Nils Gall · Theresia Fischer · Florian Andreas Knaak
 
-We predict the **monthly rent (USD)** of US apartment listings from their attributes (size, rooms, location, amenities, pet policy). This is a supervised **regression** task. We go through the whole data mining process: data exploration, cleaning, leakage checks, a leakage-free preprocessing pipeline, baselines, six model types, hyperparameter tuning with cross-validation, and evaluation on a held-out test set.
+We predict the **monthly rent (USD)** of US apartment listings from their attributes (size, rooms, location, amenities, pet policy). This is a supervised **regression** task. We go through the whole data mining process: data exploration, cleaning, leakage checks, a leakage-free preprocessing pipeline, a baseline, four model types (linear regression, kNN, decision tree, random forest), hyperparameter tuning with cross-validation, and evaluation on a held-out test set.
 
 ## Dataset
 
@@ -25,12 +25,11 @@ pd.read_csv('data/apartments_for_rent_classified_10K.csv', sep=';', encoding='cp
 |---|---|---|---|
 | Baseline (median) | $535 | $888 | −0.04 |
 | Linear Regression | $312 | $531 | 0.63 |
-| Ridge + polynomial features | $313 | $583 | 0.55 |
 | kNN (k = 7, distance) | $302 | $545 | 0.61 |
 | Decision Tree (depth 15, leaf 5) | $290 | $512 | 0.65 |
 | **Random Forest (100 trees, fully grown)** | **$244** | **$483** | **0.69** |
 
-The Random Forest was selected by 5-fold cross-validation on the training set (CV MAE $253 vs. $311–$324 for the other models). It reduces the mean absolute error by 54 % compared with the baseline.
+The Random Forest was selected by 5-fold cross-validation on the training set (CV MAE $253 vs. $311–$323 for the other models). It reduces the mean absolute error by 54 % compared with the baseline.
 
 ## How to run
 
@@ -80,6 +79,6 @@ To rebuild the slides from the figures: `python presentation/build_presentation.
 |---|---|---|
 | 1 Use / Business Case, dataset overview | 1–3 | Simon Fuchs |
 | 2 Nature of the Data | 4–6 | Moritz Schnetzer |
-| 3 Preprocessing and Transformation, 4 Data Mining (model overview) | 7–9 | Nils Gall |
-| 5 Parameter Tuning, three model families compared | 10–12 | Theresia Fischer |
-| 6 Evaluation, 7 Discussion | 13–16 | Florian Andreas Knaak |
+| 4 Data Mining (model overview) | 7 | Nils Gall |
+| 5 Parameter Tuning, three model families compared | 8–10 | Theresia Fischer |
+| 6 Evaluation, 7 Discussion | 11–14 | Florian Andreas Knaak |
