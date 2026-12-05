@@ -245,7 +245,7 @@ text(s, 9.25, 2.1, 3.1, 1.0, '1.270 $', size=58, bold=True, color=WHITE)
 text(s, 9.25, 3.2, 3.0, 0.4, 'aber von 200 $ bis 25.000 $', size=15, color=ICE)
 text(s, 9.25, 4.05, 3.0, 1.3, 'Kann ein Modell die Miete einer Anzeige aus ihren Merkmalen schätzen?', size=16, bold=True,
      color=WHITE)
-notes(s, 'Simon Fuchs', """
+notes(s, 'Nils Gall', """
 Guten Morgen zusammen, wir sind Gruppe 5. Stellt euch vor, ihr wollt in den USA eine Wohnung vermieten oder sucht eine: Was ist eine faire Monatsmiete?
 In unseren Daten kostet eine typische Wohnung etwa 1.270 Dollar, die Preise reichen aber von 200 bis 25.000 Dollar.
 Unsere Frage: Kann ein Modell die Miete allein aus den Angaben in einer Online-Anzeige schätzen? Wir führen euch durch den kompletten Data-Mining-Prozess, und jede und jeder von uns stellt einen Teil vor.
@@ -280,7 +280,7 @@ for i, (letter, head, body) in enumerate([
     text(s, x + 0.3, y0 + 1.2, 3.4, 1.55, body, size=15)
 tracker(s, 1)
 page_number(s, n)
-notes(s, 'Simon Fuchs', """
+notes(s, 'Nils Gall', """
 Wir sagen die Monatsmiete in Dollar vorher. Die Eingabe ist das, was ein Vermieter in eine Anzeige schreibt: Größe, Zimmer, Lage, Ausstattung und die Haustierregel. Die Zielgröße ist eine kontinuierliche Zahl, also ist das überwachtes Lernen, genauer eine Regression.
 Wer profitiert davon? Vermieter bekommen einen datenbasierten Angebotspreis. Mieter können prüfen, ob ein Angebot fair ist. Und Plattformen können automatisch einen Preis vorschlagen und Anzeigen markieren, die weit von der Prognose abweichen.
 Damit das Modell nützlich ist, muss es eine naive Baseline klar schlagen, die für jede Wohnung denselben Preis vorhersagt.
@@ -314,11 +314,11 @@ for i, (head, kind, items) in enumerate(groups):
     text(s, x + 0.25, 4.35, 2.55, 2.2, paras, size=14, spacing=5)
 tracker(s, 2)
 page_number(s, n)
-notes(s, 'Simon Fuchs', """
+notes(s, 'Nils Gall', """
 Die Daten stammen aus dem UCI-Repository: 10.000 Wohnungsanzeigen von US-Websites, gesammelt im September und Dezember 2019, mit 22 Attributen.
 Wir haben sie in Gruppen eingeteilt: Größe, Lage, Anzeigendetails und den Preis, unsere Zielgröße, dazu einige Textspalten.
 Ein praktisches Detail: Die Datei ist mit Semikolons getrennt und nicht UTF-8-kodiert, deshalb lesen wir sie mit der Kodierung Windows-1252 ein.
-Moritz zeigt euch jetzt, was wir in den Daten gefunden haben.
+Simon zeigt euch jetzt, was wir in den Daten gefunden haben.
 """)
 
 # 4 ---------------------------------------------------------------- Zielverteilung
@@ -332,7 +332,7 @@ text(s, 7.6, 5.55, 5.15, 1.25, 'Diese Inserate sind echt, also behalten wir sie.
      'und unsere Hauptmetrik RMSE gewichtet große Fehler stark.', size=14, color=INK)
 tracker(s, 2)
 page_number(s, n)
-notes(s, 'Moritz Schnetzer', """
+notes(s, 'Simon Fuchs', """
 Wir fangen mit der Zielgröße an. Die meisten Wohnungen kosten zwischen 800 und 2.000 Dollar, aber ein langer Ausläufer teurer Wohnungen zieht den Mittelwert über den Median. Nur etwa 5 Prozent der Inserate kosten mehr als 3.000 Dollar.
 Diese teuren Wohnungen sind echt, deshalb behalten wir sie. Sie sind am schwersten vorherzusagen, und unsere Hauptmetrik, der RMSE, quadriert die Fehler, große Fehler bei ihnen zählen also stark.
 Wir sagen den Preis direkt vorher. Wie in Vorlesung 6 logarithmieren wir nur eine Eingabevariable, die Größe.
@@ -356,7 +356,7 @@ bullets(s, x, 4.15, 3.35, 2.6, [
 ], size=14)
 tracker(s, 2)
 page_number(s, n)
-notes(s, 'Moritz Schnetzer', """
+notes(s, 'Simon Fuchs', """
 Das zweite große Muster ist die Lage. Jeder Punkt ist eine Anzeige, eingefärbt nach dem Preis pro Quadratfuß; je dunkler, desto teurer.
 Man sieht die teuren Küsten: die Bay Area, Los Angeles, Seattle und die Ostküste. Der Mittlere Westen und der Süden sind deutlich günstiger. Der Median der Miete liegt in Kalifornien bei etwa 2.400 Dollar, in Kentucky bei etwa 800.
 Die Größe ist der stärkste Einzelfaktor, aber gleich große Wohnungen können sich um den Faktor drei unterscheiden, vor allem wegen der Lage.
@@ -383,11 +383,11 @@ text(s, 8.15, 5.2, 4.4, 1.45, [[('Die meisten Ausreißer sind echt: ', {'bold': 
      size=14, anchor=MSO_ANCHOR.MIDDLE)
 tracker(s, 3)
 page_number(s, n)
-notes(s, 'Moritz Schnetzer', """
+notes(s, 'Simon Fuchs', """
 Wir haben drei Arten von Datenproblemen gefunden.
 Erstens fehlende Werte: 42 Prozent der Anzeigen haben keine Haustierregel und 35 Prozent keine Ausstattung. Fehlend heißt hier „nicht angegeben“, deshalb behalten wir diese Zeilen und nutzen eine eigene Kategorie. Etwa einem Prozent der Inserate fehlen Bundesstaat, Zimmer oder Koordinaten; diese haben wir entfernt.
 Zweitens unmögliche Einträge, etwa ein Studio für 52.500 Dollar oder eine Wohnung mit 40.000 Quadratfuß. Den Preis pro Quadratfuß haben wir nur genutzt, um solche Fehler zu finden, nie als Feature, und vier Einträge entfernt. Die meisten anderen Ausreißer, zum Beispiel Luxushäuser, sind echt und bleiben drin.
-Drittens, und am wichtigsten, Data Leakage: price_display ist eine Kopie des Preises, und die Beschreibung enthält in 70 Prozent der Anzeigen den genauen Preis. Beides haben wir gestrichen, sonst würde das Modell die Antwort einfach ablesen. Nils macht weiter.
+Drittens, und am wichtigsten, Data Leakage: price_display ist eine Kopie des Preises, und die Beschreibung enthält in 70 Prozent der Anzeigen den genauen Preis. Beides haben wir gestrichen, sonst würde das Modell die Antwort einfach ablesen. Theresia macht weiter.
 """)
 
 # 7 ---------------------------------------------------------------- Modelle
@@ -415,11 +415,11 @@ text(s, 0.6, 6.3, 12.2, 0.35, [[('Hauptmetrik: ', {'bold': True}),
      size=14, color=MUTED)
 tracker(s, 4)
 page_number(s, n)
-notes(s, 'Nils Gall', """
+notes(s, 'Theresia Fischer', """
 Wir haben vier Modelle aus den Vorlesungen gegen eine Baseline verglichen. Alle bekommen dieselben Features und dieselben Folds der Kreuzvalidierung. Die Baseline sagt für alle die mittlere Miete vorher.
 Die lineare Regression ist einfach und interpretierbar: Sie zeigt, wie weit man mit einem linearen Zusammenhang kommt.
 kNN mittelt die Miete der ähnlichsten Wohnungen, so wie ein Makler mit Vergleichsobjekten arbeitet. Der Entscheidungsbaum lernt Regeln wie „in Kalifornien und groß“. Und der Random Forest aus Vorlesung 3 kombiniert 100 solcher Bäume und mittelt ihre Vorhersagen.
-Unsere Hauptmetrik ist die Wurzel aus dem mittleren quadratischen Fehler, der RMSE in Dollar, aus Vorlesung 6. Er quadriert die Fehler: Ein Inserat, das 2.000 Dollar danebenliegt, zählt mehr als vier Inserate mit je 500 Dollar. Bei einem Preisvorschlag wollen wir genau solche großen Fehler vermeiden. Theresia erklärt, wie wir die Modelle getunt haben.
+Unsere Hauptmetrik ist die Wurzel aus dem mittleren quadratischen Fehler, der RMSE in Dollar, aus Vorlesung 6. Er quadriert die Fehler: Ein Inserat, das 2.000 Dollar danebenliegt, zählt mehr als vier Inserate mit je 500 Dollar. Bei einem Preisvorschlag wollen wir genau solche großen Fehler vermeiden. Als Nächstes: wie wir die Modelle getunt haben.
 """)
 
 # 8 ---------------------------------------------------------------- Tuning
@@ -471,6 +471,7 @@ notes(s, 'Theresia Fischer', """
 Wir haben 20 Prozent der Daten als Testset beiseitegelegt und bis zum Schluss nicht angefasst.
 Auf den übrigen 80 Prozent lief eine Grid Search mit 5-facher Kreuzvalidierung, wie in Übung 6: Jede Kombination wird auf vier Folds trainiert und auf dem fünften validiert. Die beste Kombination wird danach auf allen Trainingsdaten neu trainiert.
 Tuning hat jedes Modell verbessert, am stärksten den Baum, von 660 auf 576 Dollar. Der Random Forest liegt mit 497 Dollar weit vorne. Der Fehler schwankt zwischen den Folds, weil manche Folds mehr Luxuswohnungen enthalten, aber der Wald ist in jedem einzelnen Fold das beste Modell, das ist also kein Zufall.
+Moritz zeigt, was Overfitting bei einem einzelnen Baum bedeutet.
 """)
 
 # 9 ---------------------------------------------------------------- Overfitting
@@ -484,7 +485,7 @@ bullets(s, 0.6, 5.55, 12.2, 1.3, [
 ], size=14, spacing=4)
 tracker(s, 5)
 page_number(s, n)
-notes(s, 'Theresia Fischer', """
+notes(s, 'Moritz Schnetzer', """
 Diese Grafik zeigt den Bias-Varianz-Tradeoff. Grau ist der Trainingsfehler, orange der Validierungsfehler.
 Links, ohne Mindestgröße für die Blätter, drückt ein tieferer Baum den Trainingsfehler fast auf null: Er lernt die Trainingsdaten auswendig, aber der Validierungsfehler wird nicht besser. Das ist Overfitting. Tiefe 3 ist zu einfach, das ist Underfitting.
 Rechts verhindern mindestens fünf Wohnungen pro Blatt, dass der Baum einzelne Ausreißer lernt.
@@ -509,7 +510,7 @@ for i, (head, body) in enumerate([
                                       [(body, {'size': 13, 'color': WHITE if best else INK})]], spacing=3)
 tracker(s, 5)
 page_number(s, n)
-notes(s, 'Theresia Fischer', """
+notes(s, 'Moritz Schnetzer', """
 Hier vergleichen wir drei Modellfamilien mit kreuzvalidierten Vorhersagen: Jeder Punkt ist eine Wohnung, vorhergesagt von einem Modell, das sie nicht gesehen hat.
 Die lineare Regression hat die breiteste Punktwolke. Sie kann Effekte nur addieren und deshalb nicht ausdrücken, dass ein Quadratfuß in San Francisco viel mehr wert ist als in Ohio.
 Für einige Inserate sagt sie sogar negative Mieten vorher, weil ein lineares Modell extrapoliert.
@@ -581,6 +582,7 @@ notes(s, 'Florian Andreas Knaak', """
 Das Modell ist also gut genug für einen Preisvorschlag und um verdächtige Anzeigen zu markieren, aber nicht für exakte Preise.
 Die Modellwahl zählt: Einzelmodelle landen zwischen 556 und 615 Dollar RMSE, der Wald bei 480. Aber etwa 28 Prozent der Varianz bleiben unerklärt, weil wir weder die genaue Adresse noch das Alter oder den Zustand des Gebäudes kennen. Veröffentlichte Preis-Ergebnisse zu diesem Datensatz haben wir nicht gefunden, deshalb ist die Baseline unser Vergleichsmaßstab.
 Nächste Schritte: Die Lernkurve ist am Ende flach, mehr Inserate derselben Art helfen also nur wenig. Bessere Features sind vielversprechender: genaue Lage, regionale Daten und die Texte ohne Preis.
+Theresia fasst zusammen.
 """)
 
 # 14 --------------------------------------------------------------- Danke
@@ -597,7 +599,7 @@ for i, (value, label) in enumerate([('480 $', 'RMSE des besten Modells (Random F
 text(s, 0.8, 5.6, 11.5, 0.5, 'Notebook, Daten und Folien: github.com/Foxi186/Machine-Learning-Projekt', size=15, color=ICE)
 tracker(s, 7, dark=True)
 page_number(s, n, dark=True)
-notes(s, 'Florian Andreas Knaak', """
+notes(s, 'Theresia Fischer', """
 Zusammengefasst: ein RMSE von 480 Dollar mit dem Random Forest, 47 Prozent besser als die Baseline, und kein Data Leakage.
 Danke für eure Aufmerksamkeit. Wir beantworten gern eure Fragen und können jeden Teil des Notebooks live ausführen.
 """)
@@ -622,7 +624,7 @@ def backup(title_text, step, presenter, note):
 
 
 # B1 Attributtabelle
-s = backup('Alle 22 Attribute mit Bedeutung und Skala', 2, 'Simon Fuchs', """
+s = backup('Alle 22 Attribute mit Bedeutung und Skala', 2, 'Theresia Fischer', """
 Backup für Fragen zu den Attributen. Die Skala nutzt die Begriffe aus der Vorlesung: nominal, ordinal, numerisch. Die letzte Spalte zeigt, wie wir das Attribut im Modell verwenden.
 """)
 attr = [
@@ -664,27 +666,27 @@ for i, row in enumerate([('Attribut', 'Bedeutung', 'Skala', 'Verwendung im Model
         r.font.color.rgb = WHITE if i == 0 else (ORANGE if highlight else INK)
 
 # B2 Korrelation + Größe
-s = backup('Korrelationen: Größen-Features überlappen, Lage wirkt nicht linear', 2, 'Moritz Schnetzer', """
+s = backup('Korrelationen: Größen-Features überlappen, Lage wirkt nicht linear', 2, 'Theresia Fischer', """
 Log-Größe, Schlafzimmer und Bäder korrelieren untereinander mit etwa 0,7. Das ist Multikollinearität: Die einzelnen Gewichte der linearen Regression werden dadurch instabil und schwer zu deuten. Breiten- und Längengrad hängen kaum linear mit dem Preis zusammen, weil die teuren Regionen an beiden Küsten liegen. Studios haben einen höheren Median als Wohnungen mit einem Schlafzimmer, weil 27 Prozent der Studios in Kalifornien liegen. Der senkrechte Streifen bei 250 Quadratfuß ist vermutlich ein Standardwert von RentLingo (131 Inserate).
 """)
 picture(s, '07_correlation.png', 0.6, 1.3, w=5.0, h=5.4)
 picture(s, '03_price_vs_size.png', 5.9, 1.6, w=6.85, h=4.8)
 
 # B3 Bundesstaaten
-s = backup('Median-Miete pro Bundesstaat', 2, 'Moritz Schnetzer', """
+s = backup('Median-Miete pro Bundesstaat', 2, 'Theresia Fischer', """
 Median der Monatsmiete pro Bundesstaat, nur Staaten mit mindestens 30 Inseraten. Kalifornien, Massachusetts und DC sind am teuersten, Kentucky und die Dakotas am günstigsten. Deshalb nutzen wir den Bundesstaat zusätzlich zu den Koordinaten als One-Hot-Feature.
 """)
 picture(s, '05_price_by_state.png', 2.6, 1.25, w=8.1, h=5.55)
 
 # B4 Ausstattung + fehlende Werte
-s = backup('Ausstattung und fehlende Werte', 2, 'Moritz Schnetzer', """
+s = backup('Ausstattung und fehlende Werte', 2, 'Theresia Fischer', """
 Links: Ausstattungsmerkmale, die mit höheren oder niedrigeren Mieten einhergehen. Das sind Korrelationen, keine Ursachen: Aufzüge sind typisch für teure Innenstädte, Spielplätze und Tennisplätze für Wohnanlagen am Stadtrand in günstigeren Regionen. Rechts: Anteil fehlender Werte pro Attribut.
 """)
 picture(s, '08_amenities.png', 0.6, 1.25, w=6.0, h=5.55)
 picture(s, '02_missing_values.png', 6.9, 2.0, w=5.85, h=3.8)
 
 # B5 Ausreißer + Regel
-s = backup('Ausreißer und die Plausibilitätsregel', 3, 'Nils Gall', """
+s = backup('Ausreißer und die Plausibilitätsregel', 3, 'Theresia Fischer', """
 Boxplots auf Log-Skala. 98 Prozent der Inserate kosten zwischen 0,60 und 5,90 Dollar pro Quadratfuß. Wir entfernen nur Inserate unter 0,25 oder über 15 Dollar pro Quadratfuß, weit außerhalb des Bereichs von 0,1 bis 99,9 Prozent. Das betrifft 4 eindeutig falsche Inserate. Der Preis pro Quadratfuß nutzt die Zielgröße, deshalb verwenden wir ihn nur zum Finden von Datenfehlern, nie als Feature. Teure, aber echte Wohnungen, etwa Häuser mit 6 Schlafzimmern in Montecito, bleiben in den Daten.
 """)
 picture(s, '09_outliers.png', 0.6, 1.3, w=12.1, h=3.6)
@@ -732,13 +734,13 @@ Ein kleiner Baum mit Tiefe 3, nur zur Erklärung. Der erste Split ist Kalifornie
 picture(s, '19_tree_top_levels.png', 0.4, 1.4, w=12.5, h=5.3)
 
 # B9 Fehler pro Segment
-s = backup('Relativer Fehler pro Preissegment (Random Forest, Testset)', 6, 'Florian Andreas Knaak', """
+s = backup('Relativer Fehler pro Preissegment (Random Forest, Testset)', 6, 'Theresia Fischer', """
 RMSE in Prozent des Median-Preises pro Segment. Das Modell ist dort am genauesten, wo die meisten Daten liegen, zwischen 1.000 und 1.500 Dollar (18 Prozent), und am ungenauesten bei Luxuswohnungen über 3.000 Dollar (47 Prozent), die es im Mittel um etwa 820 Dollar unterschätzt.
 """)
 picture(s, '17_error_by_segment.png', 1.5, 1.35, w=10.3, h=5.35)
 
 # B10 Verwandte Arbeiten + Grenzen
-s = backup('Verwandte Arbeiten und Grenzen', 7, 'Florian Andreas Knaak', """
+s = backup('Verwandte Arbeiten und Grenzen', 7, 'Theresia Fischer', """
 Wir haben nach veröffentlichten Ergebnissen zu diesem Datensatz gesucht und keine zur Preisvorhersage gefunden. Das GitHub-Projekt maliawan0/apartment-rent-price-prediction nutzt dieselbe 10K-Datei, sagt aber in seiner Regression die Wohnfläche vorher, auf einer Stichprobe von 2.000 Zeilen mit Box-Cox-Zielwert, und berichtet ein R-Quadrat von etwa 0,72. Das ist nicht vergleichbar. Studien zu anderen Städten berichten R-Quadrat zwischen 0,6 und 0,9 mit Ensembles und reicheren Daten.
 """)
 card(s, 0.6, 1.5, 5.9, 4.1, 'Andere Arbeiten zu diesem Datensatz',

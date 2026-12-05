@@ -12,7 +12,7 @@ Key numbers to know by heart:
 
 ---
 
-## 1. Use / Business Case (Simon)
+## 1. Use / Business Case (Nils)
 
 **Q1. Why is this a regression and not a classification problem?**
 The target `price` is a continuous number (USD), not a class. Regression predicts numeric values (lecture 6). We could bin prices into classes ("cheap / medium / expensive"), but that throws away information and the business case needs a concrete price.
@@ -23,7 +23,7 @@ Landlords (price suggestion), tenants (fairness check), platforms (automatic pri
 **Q3. What is the data source and how old is it?**
 UCI repository, dataset 555, 10K version. Listings scraped from US classified websites (mostly RentLingo and RentDigs) in September and December 2019. Rents have risen since then, so the model would need retraining on current data.
 
-## 2. Nature of the Data (Moritz)
+## 2. Nature of the Data (Simon)
 
 **Q4. The price is very skewed. Why did you not transform the target?**
 The price is strongly right-skewed (skewness ≈ 14, about 5 % of the listings cost more than $3,000). We kept the price in dollars as the target, so the RMSE is directly in dollars and easy to explain. The lecture uses the log transformation for **input** variables (lecture 6), so we log-transformed the size (`log_sqft`), not the price. The consequence: expensive apartments have a large influence on the squared error, and the errors are largest there (see Q28). We show this openly with the error per price segment.
@@ -46,7 +46,7 @@ There are no classes, but the target distribution is imbalanced: few listings ab
 **Q10. What are interesting patterns in the data?**
 Size is the strongest single driver (log-log correlation 0.48). Location matters a lot (median rent CA ≈ $2,400 vs. KY ≈ $780). Studios are more expensive than 1-bedroom flats in the median, because most studios are in expensive cities (confounding by location). Some amenities (elevator, wood floors) go along with higher rents, others (playground, tennis) with lower rents. These are correlations, not causes.
 
-## 3. Preprocessing and Transformation (Nils, Moritz)
+## 3. Preprocessing and Transformation (Simon)
 
 **Q11. What does the ColumnTransformer do?**
 It applies different transformations to different column groups and concatenates the results, as in exercise 4: numeric → `StandardScaler`; nominal → `OneHotEncoder`; amenity flags (already 0/1) → passthrough. Inside a Pipeline it is fitted on the training data (or the training folds) only, which prevents leakage from the test data.
@@ -66,7 +66,7 @@ They contain the price (leakage), and text mining is outside the course. With th
 **Q16. Why shuffle? `train_test_split` already does that.**
 Yes. We point it out because the file is sorted by `square_feet` (rank correlation between row number and size 0.9999). `GridSearchCV` and `cross_val_score` with `cv=5` split the data into 5 folds in the given order without shuffling. That is fine for us because `train_test_split` has already shuffled the training data. Without this, one fold would contain only large apartments and the results would be misleading.
 
-## 4. Data Mining (Nils)
+## 4. Data Mining (Theresia)
 
 **Q17. Why these models?**
 They are the regression methods of lecture 6 plus the Random Forest from lecture 3, from simple (high bias) to flexible: linear regression, kNN, regression tree, random forest. The baseline (always predict the mean price of the training data) shows what "no knowledge" achieves.
@@ -89,7 +89,7 @@ It always predicts the mean rent of the training data. The mean is the best cons
 **Q20. Does kNN interpolate or extrapolate? Why does it matter here?**
 kNN, trees and random forests interpolate: they can never predict more than the most expensive training apartments (the forest's highest cross-validated prediction is about $12,200, although rents go up to $25,000). Linear regression extrapolates (lecture 6): its cross-validated predictions range from about −$290 to $6,700, i.e. it even predicts **negative rents** for some cheap listings.
 
-## 5. Parameter Tuning and model comparison (Theresia)
+## 5. Parameter Tuning and model comparison (Theresia, Moritz)
 
 **Q21. How did you tune the hyperparameters, and why not on the test set?**
 `GridSearchCV` with 5 folds on the 80 % training set (as in exercise 6), with our RMSE scorer. It selects the combination with the lowest mean CV RMSE and then refits on the whole training set. The test set is used only once at the end. If we tuned on the test set, the selected model would be fitted to the test set and the error estimate would be too optimistic (lecture 7).
@@ -135,7 +135,7 @@ Luxury apartments above $3,000 are underestimated by about $820 on average (RMSE
 **Q29. Did others work on this dataset?**
 We found no published price-prediction results for the 10K data. One GitHub project uses the same file but predicts `square_feet` (2,000-row sample, Box-Cox target, R² ≈ 0.72), so it is not comparable. Rent studies on other cities report R² 0.6–0.9 with ensembles and richer data.
 
-## 7. Discussion (Florian)
+## 7. Discussion (Florian, Theresia)
 
 **Q30. How could the results be improved?**
 Better features before more rows: the learning curve is almost flat at the end (validation RMSE about $480–$500 from 4,700 training listings on). So: exact geocoding and regional data (income per ZIP code), more structured attributes (year built, floor, furnished), text features without the price (outside the course), a larger forest search with `RandomizedSearchCV` (lecture 7, exercise 6), feature selection for kNN (lecture 7), and a split by apartment complex.

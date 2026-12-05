@@ -243,7 +243,7 @@ text(s, 9.25, 2.1, 3.1, 1.0, '$1,270', size=58, bold=True, color=WHITE)
 text(s, 9.25, 3.2, 3.0, 0.4, 'but from $200 to $25,000', size=15, color=ICE)
 text(s, 9.25, 4.05, 3.0, 1.2, 'Can a model estimate the rent of a listing from its attributes?', size=16, bold=True,
      color=WHITE)
-notes(s, 'Simon Fuchs', """
+notes(s, 'Nils Gall', """
 Good morning everyone, we are group 5. Imagine you want to rent out an apartment in the USA, or you are looking for one: what is a fair monthly rent?
 In our data the typical apartment costs about 1,270 dollars, but prices range from 200 to 25,000 dollars.
 Our question: can a model estimate the rent only from the information in an online listing? We will walk you through the complete data mining process, and each of us presents one part.
@@ -280,7 +280,7 @@ for i, (letter, head, body) in enumerate([
     text(s, x + 0.3, y0 + 1.2, 3.4, 1.55, body, size=15)
 tracker(s, 1)
 page_number(s, n)
-notes(s, 'Simon Fuchs', """
+notes(s, 'Nils Gall', """
 We predict the monthly rent in dollars. The input is what a landlord types into a listing: size, rooms, location, amenities and the pet policy. The target is a continuous number, so this is supervised regression.
 Who benefits? Landlords get a data-based asking price. Tenants can check if an offer is fair. And platforms can suggest a price automatically and flag listings that are far away from the prediction.
 To be useful, the model must clearly beat a naive baseline that predicts the same price for every apartment.
@@ -314,11 +314,11 @@ for i, (head, kind, items) in enumerate(groups):
     text(s, x + 0.25, 4.35, 2.55, 2.2, paras, size=14, spacing=5)
 tracker(s, 2)
 page_number(s, n)
-notes(s, 'Simon Fuchs', """
+notes(s, 'Nils Gall', """
 The data comes from the UCI repository: 10,000 apartment listings from US websites, collected in September and December 2019, with 22 attributes.
 We grouped them into size, location, listing details, and the price, which is our target, plus some text columns.
 One practical detail: the file is separated by semicolons and is not UTF-8 encoded, so we read it with the Windows-1252 encoding.
-Moritz will now show you what we found in the data.
+Simon will now show you what we found in the data.
 """)
 
 # 4 ---------------------------------------------------------------- target distribution
@@ -332,7 +332,7 @@ text(s, 7.6, 5.55, 5.15, 1.2, 'These listings are real, so we keep them. Their e
      'and our main metric RMSE gives large errors a high weight.', size=14, color=INK)
 tracker(s, 2)
 page_number(s, n)
-notes(s, 'Moritz Schnetzer', """
+notes(s, 'Simon Fuchs', """
 Let us start with the target. Most apartments cost between 800 and 2,000 dollars, but a long tail of expensive apartments pulls the mean above the median. Only about 5 percent of the listings cost more than 3,000 dollars.
 These expensive apartments are real, so we keep them. They will be the hardest to predict, and our main metric, the RMSE, squares the errors, so large misses on them count a lot.
 We predict the price directly. Following lecture 6, we use the logarithm only for an input variable, the size.
@@ -356,7 +356,7 @@ bullets(s, x, 4.15, 3.35, 2.6, [
 ], size=14)
 tracker(s, 2)
 page_number(s, n)
-notes(s, 'Moritz Schnetzer', """
+notes(s, 'Simon Fuchs', """
 The second big pattern is location. Each dot is one listing, coloured by the price per square foot; darker means more expensive.
 You can see the expensive coasts: the Bay Area, Los Angeles, Seattle and the East Coast. The Midwest and the South are much cheaper. The median rent in California is about 2,400 dollars, in Kentucky about 800.
 Size is the strongest single driver, but apartments of the same size can differ by a factor of three, mostly because of the location.
@@ -383,11 +383,11 @@ text(s, 8.15, 5.25, 4.4, 1.35, [[('Most outliers are real: ', {'bold': True}),
      size=14, anchor=MSO_ANCHOR.MIDDLE)
 tracker(s, 3)
 page_number(s, n)
-notes(s, 'Moritz Schnetzer', """
+notes(s, 'Simon Fuchs', """
 We found three kinds of data problems.
 First, missing values: 42 percent of the listings have no pet policy and 35 percent no amenities. Here missing means "not specified", so we keep these rows and use an own category. About one percent of the listings have no state, rooms or coordinates; we removed them.
 Second, impossible entries, like a studio for 52,500 dollars or a flat with 40,000 square feet. We used the price per square foot only to find such errors, never as a feature, and removed four. Most other outliers, like luxury houses, are real, so we kept them.
-Third, and most important, data leakage: price_display is a copy of the price, and the description contains the exact price in 70 percent of the listings. We dropped both, otherwise the model would just read the answer. Nils continues.
+Third, and most important, data leakage: price_display is a copy of the price, and the description contains the exact price in 70 percent of the listings. We dropped both, otherwise the model would just read the answer. Theresia continues.
 """)
 
 # 7 ---------------------------------------------------------------- models
@@ -414,11 +414,11 @@ text(s, 0.6, 6.3, 12.2, 0.35, [[('Main metric: ', {'bold': True}), ('RMSE in dol
      size=14, color=MUTED)
 tracker(s, 4)
 page_number(s, n)
-notes(s, 'Nils Gall', """
+notes(s, 'Theresia Fischer', """
 We compared four models from the lectures against a baseline. All of them get the same features and the same cross-validation folds. The baseline predicts the mean rent for everyone.
 Linear regression is simple and interpretable: it shows how far a linear relation gets us.
 kNN averages the rent of the most similar apartments, like an agent using comparable apartments. The decision tree learns rules such as "in California and large". And the random forest from lecture 3 combines 100 such trees and averages their predictions.
-Our main metric is the root mean squared error in dollars, from lecture 6. It squares the errors, so one listing that is 2,000 dollars off counts more than four listings that are 500 dollars off. For a price suggestion, large misses are what we want to avoid. Theresia explains how we tuned the models.
+Our main metric is the root mean squared error in dollars, from lecture 6. It squares the errors, so one listing that is 2,000 dollars off counts more than four listings that are 500 dollars off. For a price suggestion, large misses are what we want to avoid. Next: how we tuned the models.
 """)
 
 # 8 ---------------------------------------------------------------- tuning
@@ -472,6 +472,7 @@ notes(s, 'Theresia Fischer', """
 We put 20 percent of the data aside as a test set and did not touch it until the end.
 On the other 80 percent we ran grid search with 5-fold cross-validation, as in exercise 6: each combination is trained on four folds and validated on the fifth. The best combination is then retrained on all training data.
 Tuning improved every model, most of all the tree, from 660 to 576 dollars. The random forest is far ahead with 497 dollars. The error differs between the folds, because some folds contain more luxury apartments, but the forest is the best model in every single fold, so this is not luck.
+Moritz shows what overfitting means for a single tree.
 """)
 
 # 9 ---------------------------------------------------------------- overfitting
@@ -485,7 +486,7 @@ bullets(s, 0.6, 5.75, 12.2, 1.1, [
 ], size=14, spacing=4)
 tracker(s, 5)
 page_number(s, n)
-notes(s, 'Theresia Fischer', """
+notes(s, 'Moritz Schnetzer', """
 This plot shows the bias-variance trade-off. Grey is the training error, orange the validation error.
 On the left, without a minimum leaf size, a deeper tree pushes the training error to almost zero: it memorizes the training data, but the validation error does not improve. That is overfitting. Depth 3 is too simple, that is underfitting.
 On the right, at least five apartments per leaf keep the tree from fitting single outliers.
@@ -510,7 +511,7 @@ for i, (head, body) in enumerate([
                                       [(body, {'size': 13, 'color': WHITE if best else INK})]], spacing=3)
 tracker(s, 5)
 page_number(s, n)
-notes(s, 'Theresia Fischer', """
+notes(s, 'Moritz Schnetzer', """
 Here we compare three model families with cross-validated predictions: every dot is an apartment, predicted by a model that has not seen it.
 Linear regression has the widest cloud. It can only add up effects, so it cannot express that a square foot is worth much more in San Francisco than in Ohio.
 It even predicts negative rents for a few listings, because a linear model extrapolates.
@@ -582,6 +583,7 @@ notes(s, 'Florian Andreas Knaak', """
 So the model is good enough for a price suggestion and to flag suspicious listings, but not for exact pricing.
 The model choice matters: single models end between 556 and 615 dollars RMSE, the forest at 480. But about 28 percent of the variance stays unexplained, because we do not know the exact address, the age or the condition of the building. We found no published price results for this dataset, so the baseline is our reference.
 Next steps: the learning curve is flat at the end, so more listings of the same kind help only a little. Better features are more promising: exact location, regional data and the texts without the price.
+Theresia sums up.
 """)
 
 # 14 --------------------------------------------------------------- thank you
@@ -598,7 +600,7 @@ for i, (value, label) in enumerate([('$480', 'RMSE of the best model (Random For
 text(s, 0.8, 5.6, 11.5, 0.5, 'Notebook, data and slides: github.com/Foxi186/Machine-Learning-Projekt', size=15, color=ICE)
 tracker(s, 7, dark=True)
 page_number(s, n, dark=True)
-notes(s, 'Florian Andreas Knaak', """
+notes(s, 'Theresia Fischer', """
 To sum up: an RMSE of 480 dollars with the random forest, 47 percent better than the baseline, and no data leakage.
 Thank you for your attention. We are happy to answer your questions, and we can run any part of the notebook.
 """)
@@ -623,7 +625,7 @@ def backup(title_text, step, presenter, note):
 
 
 # B1 attribute table
-s = backup('All 22 attributes, their meaning and scale', 2, 'Simon Fuchs', """
+s = backup('All 22 attributes, their meaning and scale', 2, 'Theresia Fischer', """
 Backup for questions about the attributes. Scale uses the terms from the lecture: nominal, ordinal, numeric. The last column shows how we use the attribute in the model.
 """)
 attr = [
@@ -664,27 +666,27 @@ for i, row in enumerate([('Attribute', 'Meaning', 'Scale', 'Use in the model')] 
         r.font.color.rgb = WHITE if i == 0 else (ORANGE if 'TARGET' in val or 'leakage' in val or 'contains price' in val else INK)
 
 # B2 correlation + size
-s = backup('Correlations: size features overlap, location is not linear', 2, 'Moritz Schnetzer', """
+s = backup('Correlations: size features overlap, location is not linear', 2, 'Theresia Fischer', """
 log size, bedrooms and bathrooms correlate with each other at about 0.7, which is multicollinearity: the single weights of linear regression become unstable and hard to interpret. Latitude and longitude are hardly linearly correlated with the price, because expensive regions are on both coasts. Studios have a higher median rent than one-bedroom apartments because 27 percent of the studios are in California. The vertical stripe at 250 square feet is probably a default value of RentLingo (131 listings).
 """)
 picture(s, '07_correlation.png', 0.6, 1.3, w=5.0, h=5.4)
 picture(s, '03_price_vs_size.png', 5.9, 1.6, w=6.85, h=4.8)
 
 # B3 states
-s = backup('Median rent per state', 2, 'Moritz Schnetzer', """
+s = backup('Median rent per state', 2, 'Theresia Fischer', """
 Median monthly rent per state, only states with at least 30 listings. California, Massachusetts and DC are the most expensive, Kentucky and the Dakotas the cheapest. That is why we use the state as a one-hot feature in addition to the coordinates.
 """)
 picture(s, '05_price_by_state.png', 2.6, 1.25, w=8.1, h=5.55)
 
 # B4 amenities + missing values
-s = backup('Amenities and missing values', 2, 'Moritz Schnetzer', """
+s = backup('Amenities and missing values', 2, 'Theresia Fischer', """
 Left: amenities that go along with higher or lower rents. These are correlations, not causes: elevators are typical for expensive city centers, playgrounds and tennis courts for suburban complexes in cheaper regions. Right: share of missing values per attribute.
 """)
 picture(s, '08_amenities.png', 0.6, 1.25, w=6.0, h=5.55)
 picture(s, '02_missing_values.png', 6.9, 2.0, w=5.85, h=3.8)
 
 # B5 outliers + cleaning rule
-s = backup('Outliers and the plausibility rule', 3, 'Nils Gall', """
+s = backup('Outliers and the plausibility rule', 3, 'Theresia Fischer', """
 Boxplots on a log scale. 98 percent of the listings cost between 0.60 and 5.90 dollars per square foot. We remove only listings below 0.25 or above 15 dollars per square foot, far outside the 0.1 to 99.9 percent range. This affects 4 listings that are clearly wrong. The price per square foot uses the target, so we only use it to find data errors, never as a feature. Expensive but real apartments, for example 6-bedroom houses in Montecito, stay in the data.
 """)
 picture(s, '09_outliers.png', 0.6, 1.3, w=12.1, h=3.6)
@@ -732,13 +734,13 @@ A small tree with depth 3, only for explanation. The first split is California v
 picture(s, '19_tree_top_levels.png', 0.4, 1.4, w=12.5, h=5.3)
 
 # B9 error per segment
-s = backup('Relative error per price segment (Random Forest, test set)', 6, 'Florian Andreas Knaak', """
+s = backup('Relative error per price segment (Random Forest, test set)', 6, 'Theresia Fischer', """
 RMSE in percent of the median price per segment. The model is most accurate where most of the data is, between 1,000 and 1,500 dollars (18 percent), and least accurate for luxury apartments above 3,000 dollars (47 percent), which it underestimates by about 820 dollars on average.
 """)
 picture(s, '17_error_by_segment.png', 1.5, 1.35, w=10.3, h=5.35)
 
 # B10 related work + limitations
-s = backup('Related work and limitations', 7, 'Florian Andreas Knaak', """
+s = backup('Related work and limitations', 7, 'Theresia Fischer', """
 We searched for published results on this dataset and found none for price prediction. The GitHub project maliawan0/apartment-rent-price-prediction uses the same 10K file, but its regression predicts square feet on a sample of 2,000 rows with a Box-Cox target and reports R squared of about 0.72, which is not comparable. Studies on other cities report R squared between 0.6 and 0.9 with ensembles and richer data.
 """)
 card(s, 0.6, 1.5, 5.9, 4.0, 'Other work on this dataset',
