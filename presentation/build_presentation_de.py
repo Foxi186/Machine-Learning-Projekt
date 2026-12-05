@@ -387,7 +387,7 @@ notes(s, 'Simon Fuchs', """
 Wir haben drei Arten von Datenproblemen gefunden.
 Erstens fehlende Werte: 42 Prozent der Anzeigen haben keine Haustierregel und 35 Prozent keine Ausstattung. Fehlend heißt hier „nicht angegeben“, deshalb behalten wir diese Zeilen und nutzen eine eigene Kategorie. Etwa einem Prozent der Inserate fehlen Bundesstaat, Zimmer oder Koordinaten; diese haben wir entfernt.
 Zweitens unmögliche Einträge, etwa ein Studio für 52.500 Dollar oder eine Wohnung mit 40.000 Quadratfuß. Den Preis pro Quadratfuß haben wir nur genutzt, um solche Fehler zu finden, nie als Feature, und vier Einträge entfernt. Die meisten anderen Ausreißer, zum Beispiel Luxushäuser, sind echt und bleiben drin.
-Drittens, und am wichtigsten, Data Leakage: price_display ist eine Kopie des Preises, und die Beschreibung enthält in 70 Prozent der Anzeigen den genauen Preis. Beides haben wir gestrichen, sonst würde das Modell die Antwort einfach ablesen. Theresia macht weiter.
+Drittens, und am wichtigsten, Data Leakage: price_display ist eine Kopie des Preises, und die Beschreibung enthält in 70 Prozent der Anzeigen den genauen Preis. Beides haben wir gestrichen, sonst würde das Modell die Antwort einfach ablesen.
 """)
 
 # 7 ---------------------------------------------------------------- Modelle
@@ -415,7 +415,7 @@ text(s, 0.6, 6.3, 12.2, 0.35, [[('Hauptmetrik: ', {'bold': True}),
      size=14, color=MUTED)
 tracker(s, 4)
 page_number(s, n)
-notes(s, 'Theresia Fischer', """
+notes(s, 'Simon Fuchs', """
 Wir haben vier Modelle aus den Vorlesungen gegen eine Baseline verglichen. Alle bekommen dieselben Features und dieselben Folds der Kreuzvalidierung. Die Baseline sagt für alle die mittlere Miete vorher.
 Die lineare Regression ist einfach und interpretierbar: Sie zeigt, wie weit man mit einem linearen Zusammenhang kommt.
 kNN mittelt die Miete der ähnlichsten Wohnungen, so wie ein Makler mit Vergleichsobjekten arbeitet. Der Entscheidungsbaum lernt Regeln wie „in Kalifornien und groß“. Und der Random Forest aus Vorlesung 3 kombiniert 100 solcher Bäume und mittelt ihre Vorhersagen.
@@ -467,7 +467,7 @@ text(s, 5.3, 5.3, 7.45, 1.45, [
 ], size=14, spacing=6)
 tracker(s, 5)
 page_number(s, n)
-notes(s, 'Theresia Fischer', """
+notes(s, 'Simon Fuchs', """
 Wir haben 20 Prozent der Daten als Testset beiseitegelegt und bis zum Schluss nicht angefasst.
 Auf den übrigen 80 Prozent lief eine Grid Search mit 5-facher Kreuzvalidierung, wie in Übung 6: Jede Kombination wird auf vier Folds trainiert und auf dem fünften validiert. Die beste Kombination wird danach auf allen Trainingsdaten neu trainiert.
 Tuning hat jedes Modell verbessert, am stärksten den Baum, von 660 auf 576 Dollar. Der Random Forest liegt mit 497 Dollar weit vorne. Der Fehler schwankt zwischen den Folds, weil manche Folds mehr Luxuswohnungen enthalten, aber der Wald ist in jedem einzelnen Fold das beste Modell, das ist also kein Zufall.

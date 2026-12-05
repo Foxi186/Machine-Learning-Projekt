@@ -66,7 +66,7 @@ They contain the price (leakage), and text mining is outside the course. With th
 **Q16. Why shuffle? `train_test_split` already does that.**
 Yes. We point it out because the file is sorted by `square_feet` (rank correlation between row number and size 0.9999). `GridSearchCV` and `cross_val_score` with `cv=5` split the data into 5 folds in the given order without shuffling. That is fine for us because `train_test_split` has already shuffled the training data. Without this, one fold would contain only large apartments and the results would be misleading.
 
-## 4. Data Mining (Theresia)
+## 4. Data Mining (Simon)
 
 **Q17. Why these models?**
 They are the regression methods of lecture 6 plus the Random Forest from lecture 3, from simple (high bias) to flexible: linear regression, kNN, regression tree, random forest. The baseline (always predict the mean price of the training data) shows what "no knowledge" achieves.
@@ -89,7 +89,7 @@ It always predicts the mean rent of the training data. The mean is the best cons
 **Q20. Does kNN interpolate or extrapolate? Why does it matter here?**
 kNN, trees and random forests interpolate: they can never predict more than the most expensive training apartments (the forest's highest cross-validated prediction is about $12,200, although rents go up to $25,000). Linear regression extrapolates (lecture 6): its cross-validated predictions range from about −$290 to $6,700, i.e. it even predicts **negative rents** for some cheap listings.
 
-## 5. Parameter Tuning and model comparison (Theresia, Moritz)
+## 5. Parameter Tuning and model comparison (Simon, Moritz)
 
 **Q21. How did you tune the hyperparameters, and why not on the test set?**
 `GridSearchCV` with 5 folds on the 80 % training set (as in exercise 6), with our RMSE scorer. It selects the combination with the lowest mean CV RMSE and then refits on the whole training set. The test set is used only once at the end. If we tuned on the test set, the selected model would be fitted to the test set and the error estimate would be too optimistic (lecture 7).

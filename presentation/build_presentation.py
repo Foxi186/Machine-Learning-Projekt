@@ -387,7 +387,7 @@ notes(s, 'Simon Fuchs', """
 We found three kinds of data problems.
 First, missing values: 42 percent of the listings have no pet policy and 35 percent no amenities. Here missing means "not specified", so we keep these rows and use an own category. About one percent of the listings have no state, rooms or coordinates; we removed them.
 Second, impossible entries, like a studio for 52,500 dollars or a flat with 40,000 square feet. We used the price per square foot only to find such errors, never as a feature, and removed four. Most other outliers, like luxury houses, are real, so we kept them.
-Third, and most important, data leakage: price_display is a copy of the price, and the description contains the exact price in 70 percent of the listings. We dropped both, otherwise the model would just read the answer. Theresia continues.
+Third, and most important, data leakage: price_display is a copy of the price, and the description contains the exact price in 70 percent of the listings. We dropped both, otherwise the model would just read the answer.
 """)
 
 # 7 ---------------------------------------------------------------- models
@@ -414,7 +414,7 @@ text(s, 0.6, 6.3, 12.2, 0.35, [[('Main metric: ', {'bold': True}), ('RMSE in dol
      size=14, color=MUTED)
 tracker(s, 4)
 page_number(s, n)
-notes(s, 'Theresia Fischer', """
+notes(s, 'Simon Fuchs', """
 We compared four models from the lectures against a baseline. All of them get the same features and the same cross-validation folds. The baseline predicts the mean rent for everyone.
 Linear regression is simple and interpretable: it shows how far a linear relation gets us.
 kNN averages the rent of the most similar apartments, like an agent using comparable apartments. The decision tree learns rules such as "in California and large". And the random forest from lecture 3 combines 100 such trees and averages their predictions.
@@ -468,7 +468,7 @@ text(s, 5.3, 5.3, 7.45, 1.4, [
 ], size=14, spacing=6)
 tracker(s, 5)
 page_number(s, n)
-notes(s, 'Theresia Fischer', """
+notes(s, 'Simon Fuchs', """
 We put 20 percent of the data aside as a test set and did not touch it until the end.
 On the other 80 percent we ran grid search with 5-fold cross-validation, as in exercise 6: each combination is trained on four folds and validated on the fifth. The best combination is then retrained on all training data.
 Tuning improved every model, most of all the tree, from 660 to 576 dollars. The random forest is far ahead with 497 dollars. The error differs between the folds, because some folds contain more luxury apartments, but the forest is the best model in every single fold, so this is not luck.

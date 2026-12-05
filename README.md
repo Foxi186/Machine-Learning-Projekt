@@ -82,8 +82,7 @@ To rebuild the slides from the figures: `python presentation/build_presentation.
 | Chapter | Slides | Presenter |
 |---|---|---|
 | 1 Use / Business Case, dataset overview | 1–3 | Nils Gall |
-| 2 Nature of the Data, 3 Data Preparation | 4–6 | Simon Fuchs |
-| 4 Data Mining (models), 5 Parameter Tuning | 7–8 | Theresia Fischer |
+| 2 Nature of the Data, 3 Data Preparation, 4 Data Mining (models), 5 Parameter Tuning | 4–8 | Simon Fuchs |
 | 5 Overfitting, three model families compared | 9–10 | Moritz Schnetzer |
 | 6 Evaluation, 7 Discussion | 11–13 | Florian Andreas Knaak |
 | Summary and questions, backup slides | 14–25 | Theresia Fischer |
