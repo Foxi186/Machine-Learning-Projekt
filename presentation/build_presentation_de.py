@@ -261,7 +261,7 @@ text(s, 0.85, 2.0, 3.2, 0.4, 'Eingabe: die Anzeige', size=16, bold=True, color=N
 text(s, 0.85, 2.42, 3.2, 0.9, 'Größe, Schlafzimmer, Bäder, Lage, Ausstattung, Haustierregel', size=14)
 arrow(s, 4.35, 2.42, 0.55, 0.36)
 rect(s, 5.05, 1.85, 3.0, 1.5, BLUE)
-text(s, 5.25, 2.0, 2.6, 1.2, [[('Regressionsmodell', {'bold': True, 'size': 18})], [('trainiert auf 8.000 Anzeigen', {'size': 14})]],
+text(s, 5.25, 2.0, 2.6, 1.2, [[('Regressionsmodell', {'bold': True, 'size': 18})], [('trainiert auf 7.900 Anzeigen', {'size': 14})]],
      color=WHITE, align=PP_ALIGN.CENTER, anchor=MSO_ANCHOR.MIDDLE)
 arrow(s, 8.2, 2.42, 0.55, 0.36)
 rect(s, 8.9, 1.85, 3.85, 1.5, TINT)
@@ -324,18 +324,18 @@ Moritz zeigt euch jetzt, was wir in den Daten gefunden haben.
 # 4 ---------------------------------------------------------------- Zielverteilung
 s = new_slide()
 n = next_page()
-title(s, 'Stark rechtsschiefe Mieten → wir modellieren log(price)')
+title(s, 'Stark rechtsschiefe Mieten: wenige teure Wohnungen')
 picture(s, '01_target_distribution.png', 0.6, 1.3, w=12.1, h=4.2)
 stat(s, 0.6, 5.5, 3.0, '1.270 $', 'Median der Miete (Mittelwert 1.486 $)', size=30)
-stat(s, 3.9, 5.5, 3.3, '14 → 0,7', 'Schiefe von price → von log(price)', size=30, value_color=ORANGE)
-text(s, 7.6, 5.55, 5.15, 1.25, 'Wenige teure Wohnungen erzeugen einen langen Ausläufer. Auf der Log-Skala sind Fehler relativ: '
-     '200 $ daneben ist bei 800 $ viel, bei 5.000 $ wenig.', size=14, color=INK)
+stat(s, 3.9, 5.5, 3.3, '5 %', 'der Inserate kosten mehr als 3.000 $', size=30, value_color=ORANGE)
+text(s, 7.6, 5.55, 5.15, 1.25, 'Diese Inserate sind echt, also behalten wir sie. Ihre Fehler in Dollar sind am größten, '
+     'und unsere Hauptmetrik RMSE gewichtet große Fehler stark.', size=14, color=INK)
 tracker(s, 2)
 page_number(s, n)
 notes(s, 'Moritz Schnetzer', """
-Wir fangen mit der Zielgröße an. Die meisten Wohnungen kosten zwischen 800 und 2.000 Dollar, aber ein langer Ausläufer teurer Wohnungen zieht den Mittelwert über den Median. Die Schiefe liegt bei etwa 14.
-Nach einer Log-Transformation, rechts, ist die Verteilung fast symmetrisch. Deshalb trainieren wir unsere Modelle auf dem logarithmierten Preis und rechnen die Vorhersagen zurück in Dollar.
-Diese Entscheidung haben wir auch mit Kreuzvalidierung geprüft: Bei der linearen Regression sank der mittlere Fehler von 371 auf 323 Dollar.
+Wir fangen mit der Zielgröße an. Die meisten Wohnungen kosten zwischen 800 und 2.000 Dollar, aber ein langer Ausläufer teurer Wohnungen zieht den Mittelwert über den Median. Nur etwa 5 Prozent der Inserate kosten mehr als 3.000 Dollar.
+Diese teuren Wohnungen sind echt, deshalb behalten wir sie. Sie sind am schwersten vorherzusagen, und unsere Hauptmetrik, der RMSE, quadriert die Fehler, große Fehler bei ihnen zählen also stark.
+Wir sagen den Preis direkt vorher. Wie in Vorlesung 6 logarithmieren wir nur eine Eingabevariable, die Größe.
 """)
 
 # 5 ---------------------------------------------------------------- Lage
@@ -369,7 +369,7 @@ n = next_page()
 title(s, 'Datenprobleme: fehlende Werte, Fehleinträge und Data Leakage')
 card(s, 0.6, 1.45, 3.9, 3.45, 'Fehlende Werte',
      'pets_allowed 42 %, amenities 35 %. Fehlend heißt „nicht angegeben“ → eigene Kategorie, Zeilen bleiben. '
-     'Wenige fehlende Staaten, Zimmer und Koordinaten werden in der Pipeline ergänzt.', number='42 %')
+     'Das 1 % der Zeilen ohne Staat, Zimmer oder Koordinaten wird entfernt.', number='42 %')
 card(s, 4.72, 1.45, 3.9, 3.45, 'Unmögliche Einträge',
      'Ein Studio für 52.500 $ im Monat, eine Wohnung mit einem Schlafzimmer und 40.000 sqft. Der Preis pro sqft '
      '(nur zur Analyse!) zeigt 4 klare Fehler → entfernt.', number='52.500 $')
@@ -379,13 +379,13 @@ card(s, 8.84, 1.45, 3.9, 3.45, 'Data Leakage',
 picture(s, '09_outliers.png', 0.6, 5.05, w=7.0, h=1.75)
 rect(s, 7.9, 5.15, 4.85, 1.55, TINT)
 text(s, 8.15, 5.2, 4.4, 1.45, [[('Die meisten Ausreißer sind echt: ', {'bold': True}),
-                                ('z. B. Häuser mit 6 Schlafzimmern in Montecito für 25.000 $ → bleiben; der Log-Zielwert begrenzt ihren Einfluss.', {})]],
+                                ('z. B. Häuser mit 6 Schlafzimmern in Montecito für 25.000 $ → bleiben, obwohl sie die größten Fehler verursachen.', {})]],
      size=14, anchor=MSO_ANCHOR.MIDDLE)
-tracker(s, 2)
+tracker(s, 3)
 page_number(s, n)
 notes(s, 'Moritz Schnetzer', """
 Wir haben drei Arten von Datenproblemen gefunden.
-Erstens fehlende Werte: 42 Prozent der Anzeigen haben keine Haustierregel und 35 Prozent keine Ausstattung. Fehlend heißt hier „nicht angegeben“, deshalb behalten wir diese Zeilen und nutzen eine eigene Kategorie.
+Erstens fehlende Werte: 42 Prozent der Anzeigen haben keine Haustierregel und 35 Prozent keine Ausstattung. Fehlend heißt hier „nicht angegeben“, deshalb behalten wir diese Zeilen und nutzen eine eigene Kategorie. Etwa einem Prozent der Inserate fehlen Bundesstaat, Zimmer oder Koordinaten; diese haben wir entfernt.
 Zweitens unmögliche Einträge, etwa ein Studio für 52.500 Dollar oder eine Wohnung mit 40.000 Quadratfuß. Den Preis pro Quadratfuß haben wir nur genutzt, um solche Fehler zu finden, nie als Feature, und vier Einträge entfernt. Die meisten anderen Ausreißer, zum Beispiel Luxushäuser, sind echt und bleiben drin.
 Drittens, und am wichtigsten, Data Leakage: price_display ist eine Kopie des Preises, und die Beschreibung enthält in 70 Prozent der Anzeigen den genauen Preis. Beides haben wir gestrichen, sonst würde das Modell die Antwort einfach ablesen. Nils macht weiter.
 """)
@@ -394,9 +394,9 @@ Drittens, und am wichtigsten, Data Leakage: price_display ist eine Kopie des Pre
 s = new_slide()
 n = next_page()
 title(s, 'Vier Modelle gegen eine Baseline, von einfach bis flexibel')
-subtitle(s, 'Aus Vorlesung 3 und 6 · alle auf log(price) trainiert, mit denselben Features und denselben CV-Folds')
+subtitle(s, 'Aus Vorlesung 3 und 6 · dieselben Features und dieselben CV-Folds für alle Modelle')
 models = [
-    ('Baseline', 'Mittelwert / Median', 'Sagt für jede Wohnung dieselbe Miete vorher. Jedes Modell muss sie schlagen.'),
+    ('Baseline', 'Mittelwert der Trainingsdaten', 'Sagt für jede Wohnung dieselbe Miete vorher. Jedes Modell muss sie schlagen.'),
     ('Lineare Regression', 'kleinste Quadrate', 'Einfach und interpretierbar. Wie weit kommt man mit einem linearen Zusammenhang?'),
     ('kNN-Regression', 'k Nachbarn', 'Mittlere Miete der ähnlichsten Wohnungen („Vergleichsobjekte“).'),
     ('Entscheidungsbaum', 'Regressionsbaum', 'Lernt Regeln und Wechselwirkungen wie Größe × Bundesstaat; leicht erklärbar.'),
@@ -411,15 +411,15 @@ for i, (head, tag, body) in enumerate(models):
     text(s, x + 0.95, y + 0.6, 2.9, 0.3, tag, size=12, italic=True, color=MUTED)
     text(s, x + 0.25, y + 1.0, 3.5, 1.0, body, size=14)
 text(s, 0.6, 6.3, 12.2, 0.35, [[('Hauptmetrik: ', {'bold': True}),
-                               ('MAE in Dollar (leicht erklärbar, robust gegen Luxus-Ausreißer) · zusätzlich RMSE und R²', {})]],
+                               ('RMSE in Dollar (quadriert die Fehler, große Fehler zählen mehr) · zusätzlich R²', {})]],
      size=14, color=MUTED)
 tracker(s, 4)
 page_number(s, n)
 notes(s, 'Nils Gall', """
-Wir haben vier Modelle aus den Vorlesungen gegen eine Baseline verglichen. Alle bekommen dieselben Features und lernen den logarithmierten Preis; die Vorhersagen werden zurück in Dollar gerechnet. Die Baseline sagt für alle dieselbe Miete vorher.
+Wir haben vier Modelle aus den Vorlesungen gegen eine Baseline verglichen. Alle bekommen dieselben Features und dieselben Folds der Kreuzvalidierung. Die Baseline sagt für alle die mittlere Miete vorher.
 Die lineare Regression ist einfach und interpretierbar: Sie zeigt, wie weit man mit einem linearen Zusammenhang kommt.
 kNN mittelt die Miete der ähnlichsten Wohnungen, so wie ein Makler mit Vergleichsobjekten arbeitet. Der Entscheidungsbaum lernt Regeln wie „in Kalifornien und groß“. Und der Random Forest aus Vorlesung 3 kombiniert 100 solcher Bäume und mittelt ihre Vorhersagen.
-Unsere Hauptmetrik ist der mittlere absolute Fehler in Dollar, weil er leicht zu erklären ist. Theresia erklärt, wie wir die Modelle getunt haben.
+Unsere Hauptmetrik ist die Wurzel aus dem mittleren quadratischen Fehler, der RMSE in Dollar, aus Vorlesung 6. Er quadriert die Fehler: Ein Inserat, das 2.000 Dollar danebenliegt, zählt mehr als vier Inserate mit je 500 Dollar. Bei einem Preisvorschlag wollen wir genau solche großen Fehler vermeiden. Theresia erklärt, wie wir die Modelle getunt haben.
 """)
 
 # 8 ---------------------------------------------------------------- Tuning
@@ -435,13 +435,13 @@ for k in range(5):
 text(s, 0.6, 4.6, 3.1, 0.6, [[('■ ', {'color': ORANGE}), ('Validierungs-Fold  ', {})],
                              [('■ ', {'color': TINT2}), ('Trainings-Folds', {})]], size=12, color=MUTED)
 text(s, 3.7, 4.6, 1.3, 0.7, '20 % Test, bis zum Schluss gesperrt', size=12, color=MUTED, align=PP_ALIGN.CENTER)
-text(s, 0.6, 5.4, 4.4, 1.4, 'GridSearchCV testet jede Kombination, wählt den kleinsten CV-MAE und trainiert damit neu auf allen Trainingsdaten.',
+text(s, 0.6, 5.4, 4.4, 1.4, 'GridSearchCV testet jede Kombination, wählt den kleinsten CV-RMSE und trainiert damit neu auf allen Trainingsdaten.',
      size=14)
 rows = [
-    ('Modell', 'Suchraum', 'Beste Parameter', 'CV-MAE Standard → getunt'),
-    ('kNN', 'k 1–20, uniform/distance', 'k = 7, distance', '324 $ → 311 $'),
-    ('Entscheidungs­baum', 'max_depth 3–None, min_samples_leaf 1–50', 'Tiefe 15, Blatt 5', '346 $ → 312 $'),
-    ('Random Forest', '100 Bäume; max_depth 10–None, min_samples_leaf 1–5', 'Tiefe None, Blatt 1', '256 $ → 253 $'),
+    ('Modell', 'Suchraum', 'Beste Parameter', 'CV-RMSE Standard → getunt'),
+    ('kNN', 'k 1–20, uniform/distance', 'k = 7, distance', '617 $ → 596 $'),
+    ('Entscheidungs­baum', 'max_depth 3–None, min_samples_leaf 1–50', 'Tiefe 15, Blatt 5', '660 $ → 576 $'),
+    ('Random Forest', '100 Bäume; max_depth 10–None, min_samples_leaf 1–5', 'Tiefe None, Blatt 1', '501 $ → 497 $'),
 ]
 tbl = s.shapes.add_table(len(rows), 4, Inches(5.3), Inches(1.55), Inches(7.45), Inches(2.8)).table
 for j, wdt in enumerate([1.75, 2.55, 1.6, 1.55]):
@@ -463,14 +463,14 @@ for i, row in enumerate(rows):
         r.font.color.rgb = WHITE if i == 0 else (BLUE if j == 3 else INK)
 text(s, 5.3, 5.3, 7.45, 1.45, [
     'Tuning verbessert jedes Modell, am stärksten den Baum (er overfittet mit Standardeinstellungen).',
-    'Der Random Forest führt mit ca. 58 $ Vorsprung, fast das Vierfache der Schwankung zwischen den Folds (ca. 15 $).',
+    'Der Random Forest führt mit ca. 79 $ Vorsprung und ist in jedem der 5 Folds das beste Modell (Backup).',
 ], size=14, spacing=6)
 tracker(s, 5)
 page_number(s, n)
 notes(s, 'Theresia Fischer', """
 Wir haben 20 Prozent der Daten als Testset beiseitegelegt und bis zum Schluss nicht angefasst.
 Auf den übrigen 80 Prozent lief eine Grid Search mit 5-facher Kreuzvalidierung, wie in Übung 6: Jede Kombination wird auf vier Folds trainiert und auf dem fünften validiert. Die beste Kombination wird danach auf allen Trainingsdaten neu trainiert.
-Tuning hat jedes Modell verbessert, am stärksten den Baum, von 346 auf 312 Dollar. Der Random Forest liegt mit 253 Dollar weit vorne. Sein Vorsprung ist fast viermal so groß wie die Schwankung zwischen den Folds, das ist also kein Zufall.
+Tuning hat jedes Modell verbessert, am stärksten den Baum, von 660 auf 576 Dollar. Der Random Forest liegt mit 497 Dollar weit vorne. Der Fehler schwankt zwischen den Folds, weil manche Folds mehr Luxuswohnungen enthalten, aber der Wald ist in jedem einzelnen Fold das beste Modell, das ist also kein Zufall.
 """)
 
 # 9 ---------------------------------------------------------------- Overfitting
@@ -480,7 +480,7 @@ title(s, 'Overfitting: ein tiefer Baum lernt auswendig')
 picture(s, '12_tree_bias_variance.png', 0.6, 1.4, w=12.1, h=4.1)
 bullets(s, 0.6, 5.55, 12.2, 1.3, [
     [('Links: ', {'bold': True}), ('tiefere Bäume → Trainingsfehler ≈ 0 $, aber der Validierungsfehler sinkt nicht weiter (Overfitting, hohe Varianz); Tiefe 3 ist zu einfach (Underfitting, hoher Bias).', {})],
-    [('Rechts: ', {'bold': True}), ('mindestens 5 Wohnungen pro Blatt verhindern, dass der Baum einzelne Ausreißer lernt → kleinerer Validierungsfehler.', {})],
+    [('Rechts: ', {'bold': True}), ('mindestens 5 Wohnungen pro Blatt verhindern, dass der Baum einzelne Ausreißer lernt → kleinerer Validierungsfehler (576 $ statt 635 $).', {})],
 ], size=14, spacing=4)
 tracker(s, 5)
 page_number(s, n)
@@ -498,7 +498,7 @@ title(s, 'Drei Modellfamilien: von der Geraden zum Wald')
 subtitle(s, 'Kreuzvalidierte Vorhersagen auf den Trainingsdaten (5 Folds, getunte Modelle) · jeder Punkt = ein Inserat')
 picture(s, '10_three_models_cv.png', 0.6, 1.5, w=12.1, h=3.85)
 for i, (head, body) in enumerate([
-    ('Lineare Regression', 'Addiert nur Effekte → kann Größe × Lage nicht lernen. Breiteste Punktwolke.'),
+    ('Lineare Regression', 'Addiert nur Effekte → kann Größe × Lage nicht lernen. Breiteste Wolke, sogar negative Mieten.'),
     ('Entscheidungsbaum', 'Lernt Regeln wie „Kalifornien und groß“, aber ein einzelner Baum ist instabil.'),
     ('Random Forest', 'Mittelt 100 verschiedene Bäume → Fehler heben sich auf. Schmalste Punktwolke.'),
 ]):
@@ -512,7 +512,8 @@ page_number(s, n)
 notes(s, 'Theresia Fischer', """
 Hier vergleichen wir drei Modellfamilien mit kreuzvalidierten Vorhersagen: Jeder Punkt ist eine Wohnung, vorhergesagt von einem Modell, das sie nicht gesehen hat.
 Die lineare Regression hat die breiteste Punktwolke. Sie kann Effekte nur addieren und deshalb nicht ausdrücken, dass ein Quadratfuß in San Francisco viel mehr wert ist als in Ohio.
-Der einzelne Baum kann solche Wechselwirkungen lernen, ist aber instabil und nur etwas besser.
+Für einige Inserate sagt sie sogar negative Mieten vorher, weil ein lineares Modell extrapoliert.
+Der einzelne Baum kann solche Wechselwirkungen lernen, ist aber instabil: Viele Wohnungen landen im selben Blatt und bekommen genau denselben Preis.
 Der Random Forest hat die schmalste Punktwolke. Jeder seiner 100 Bäume sieht eine andere Stichprobe der Daten und macht andere Fehler, und der Mittelwert hebt viele davon auf.
 Alle drei unterschätzen die teuersten Wohnungen. Florian zeigt die finalen Testergebnisse.
 """)
@@ -523,18 +524,18 @@ n = next_page()
 title(s, 'Testset: der Random Forest ist klar am besten')
 picture(s, '14_test_results.png', 0.5, 1.45, w=8.9, h=3.6)
 x = 9.65
-stat(s, x, 1.55, 3.2, '244 $', 'MAE des Waldes (Baseline: 535 $)')
-stat(s, x, 2.95, 3.2, '0,69', 'R² (Anteil erklärter Varianz)')
-stat(s, x, 4.35, 3.2, '−54 %', 'Fehler im Vergleich zur Median-Baseline', value_color=ORANGE)
+stat(s, x, 1.55, 3.2, '480 $', 'RMSE des Waldes (Baseline: 913 $)')
+stat(s, x, 2.95, 3.2, '0,72', 'R² (Anteil erklärter Varianz)')
+stat(s, x, 4.35, 3.2, '−47 %', 'Fehler im Vergleich zur Baseline', value_color=ORANGE)
 bullets(s, 0.6, 5.3, 8.9, 1.5, [
-    'Der Mittelwert aus 100 Bäumen senkt den Fehler eines Einzelbaums um 46 $; alle Einzelmodelle landen bei 290–312 $.',
+    'Der Mittelwert aus 100 Bäumen senkt den Fehler eines Einzelbaums um 76 $; alle Einzelmodelle landen bei 556–615 $.',
     'Kehrseite: ein Wald aus 100 Bäumen ist einem Vermieter schwerer zu erklären als ein einzelner Baum.',
 ], size=14, spacing=5)
 tracker(s, 6)
 page_number(s, n)
 notes(s, 'Florian Andreas Knaak', """
-Auf dem unberührten Testset ist der Random Forest, den wir per Kreuzvalidierung ausgewählt haben, ebenfalls am besten: im Mittel 244 Dollar daneben, mit einem R-Quadrat von 0,69. Die Baseline liegt 535 Dollar daneben, wir haben den Fehler also um 54 Prozent gesenkt.
-Alle Einzelmodelle landen zwischen 290 und 312 Dollar; der Mittelwert aus 100 Bäumen spart gegenüber dem besten Einzelbaum weitere 46 Dollar.
+Auf dem unberührten Testset ist der Random Forest, den wir per Kreuzvalidierung ausgewählt haben, ebenfalls am besten: ein RMSE von 480 Dollar und ein R-Quadrat von 0,72. Die Baseline hat einen RMSE von 913 Dollar, wir haben den Fehler also um 47 Prozent gesenkt.
+Alle Einzelmodelle landen zwischen 556 und 615 Dollar; der Mittelwert aus 100 Bäumen spart gegenüber dem besten Einzelbaum weitere 76 Dollar.
 Der Preis dafür: Einen Wald aus 100 Bäumen kann man nicht Schritt für Schritt erklären wie einen einzelnen Baum.
 """)
 
@@ -543,15 +544,15 @@ s = new_slide()
 n = next_page()
 title(s, 'Wo das Modell scheitert: sehr günstige und Luxuswohnungen')
 picture(s, '15_pred_vs_actual_residuals.png', 0.5, 1.4, w=12.3, h=4.15)
-for i, (value, label) in enumerate([('71 %', 'der Prognosen liegen innerhalb ±20 % der echten Miete'),
-                                    ('12 %', 'relativer Fehler bei 1.000–1.500 $ (meiste Daten)'),
-                                    ('−1.180 $', 'mittlere Unterschätzung über 3.000 $')]):
+for i, (value, label) in enumerate([('70 %', 'der Prognosen liegen innerhalb ±20 % der echten Miete'),
+                                    ('18 %', 'RMSE in % des Preises bei 1.000–1.500 $ (meiste Daten)'),
+                                    ('−820 $', 'mittlere Unterschätzung über 3.000 $')]):
     stat(s, 0.6 + i * 4.1, 5.55, 3.9, value, label, size=30, value_color=ORANGE if i == 2 else BLUE, label_size=13)
 tracker(s, 6)
 page_number(s, n)
 notes(s, 'Florian Andreas Knaak', """
-Wo liegt das Modell daneben? Die Vorhersagen folgen der Diagonalen, und 71 Prozent liegen innerhalb von plus minus 20 Prozent der echten Miete.
-Die Fehler wachsen mit dem Preis. Zwischen 1.000 und 1.500 Dollar, wo die meisten Daten liegen, beträgt der relative Fehler nur 12 Prozent. Luxuswohnungen über 3.000 Dollar werden um etwa 1.180 Dollar unterschätzt, weil es wenige Beispiele gibt und Dinge wie Aussicht oder Renovierung nicht in den Daten stehen.
+Wo liegt das Modell daneben? Die Vorhersagen folgen der Diagonalen, und 70 Prozent liegen innerhalb von plus minus 20 Prozent der echten Miete.
+Die Fehler wachsen mit dem Preis. Zwischen 1.000 und 1.500 Dollar, wo die meisten Daten liegen, beträgt der RMSE etwa 18 Prozent des Preises. Luxuswohnungen über 3.000 Dollar werden im Mittel um etwa 820 Dollar unterschätzt, weil es wenige Beispiele gibt und Dinge wie Aussicht oder Renovierung nicht in den Daten stehen. Diese 4 Prozent der Testinserate verursachen einen großen Teil des gesamten RMSE.
 """)
 
 # 13 --------------------------------------------------------------- Diskussion
@@ -561,33 +562,33 @@ title(s, 'Diskussion: nützlicher Preischeck, begrenzt durch die Daten')
 text(s, 0.6, 1.45, 6.3, 0.4, 'Wie gut, wie schwer?', size=18, bold=True, color=NAVY)
 bullets(s, 0.6, 1.9, 6.3, 2.75, [
     'Gut genug für einen Preisvorschlag und zum Markieren verdächtiger Anzeigen, nicht für exakte Preise',
-    'Die Modellwahl zählt (Einzelmodelle 290–312 $, Wald 244 $), aber ca. 30 % der Varianz bleiben unerklärt',
+    'Die Modellwahl zählt (Einzelmodelle 556–615 $ RMSE, Wald 480 $), aber ca. 28 % der Varianz bleiben unerklärt',
     'Fehlende Preistreiber: genaue Adresse, Baujahr, Zustand, Stockwerk, Möblierung',
     'Keine veröffentlichten Preis-Ergebnisse zu diesem Datensatz (ein GitHub-Projekt sagt stattdessen die Fläche vorher)',
 ], size=14, spacing=6)
 text(s, 0.6, 4.75, 6.3, 0.4, 'Nächste Schritte', size=18, bold=True, color=NAVY)
 bullets(s, 0.6, 5.2, 6.3, 1.65, [
-    'Die 100K-Version nutzen: die Lernkurve fällt noch',
+    'Erst bessere Features, dann mehr Zeilen: die Lernkurve wird am Ende flach',
     'Genaue Geokodierung, regionale Einkommensdaten, Textfeatures ohne Preis',
     'Größere Suche beim Random Forest; gruppierter Split nach Wohnanlage',
 ], size=14, spacing=4, bullet_color=ORANGE)
 picture(s, '20_learning_curve.png', 7.2, 1.55, w=5.55, h=3.6)
-text(s, 7.2, 5.25, 5.55, 1.3, 'Lernkurve des Random Forest: mehr Trainingsdaten senken den Validierungsfehler weiter '
-     '(Vorlesung 6: „use large quantities of interesting training data“).', size=13, color=MUTED, italic=True)
+text(s, 7.2, 5.25, 5.55, 1.3, 'Lernkurve des Random Forest (Vorlesung 5 und 6): Der Validierungsfehler sinkt bis etwa '
+     '4.700 Inserate und bleibt dann flach.', size=13, color=MUTED, italic=True)
 tracker(s, 7)
 page_number(s, n)
 notes(s, 'Florian Andreas Knaak', """
 Das Modell ist also gut genug für einen Preisvorschlag und um verdächtige Anzeigen zu markieren, aber nicht für exakte Preise.
-Die Modellwahl zählt: Einzelmodelle landen zwischen 290 und 312 Dollar, der Wald bei 244. Aber etwa 30 Prozent der Varianz bleiben unerklärt, weil wir weder die genaue Adresse noch das Alter oder den Zustand des Gebäudes kennen. Veröffentlichte Preis-Ergebnisse zu diesem Datensatz haben wir nicht gefunden, deshalb ist die Baseline unser Vergleichsmaßstab.
-Nächste Schritte: Die Lernkurve fällt noch, also sollte die 100K-Version helfen, zusammen mit besseren Lagedaten und den Texten ohne Preis.
+Die Modellwahl zählt: Einzelmodelle landen zwischen 556 und 615 Dollar RMSE, der Wald bei 480. Aber etwa 28 Prozent der Varianz bleiben unerklärt, weil wir weder die genaue Adresse noch das Alter oder den Zustand des Gebäudes kennen. Veröffentlichte Preis-Ergebnisse zu diesem Datensatz haben wir nicht gefunden, deshalb ist die Baseline unser Vergleichsmaßstab.
+Nächste Schritte: Die Lernkurve ist am Ende flach, mehr Inserate derselben Art helfen also nur wenig. Bessere Features sind vielversprechender: genaue Lage, regionale Daten und die Texte ohne Preis.
 """)
 
 # 14 --------------------------------------------------------------- Danke
 s = new_slide(dark=True)
 n = next_page()
 text(s, 0.8, 0.9, 11.5, 1.0, 'Danke! Fragen?', size=46, bold=True, color=WHITE)
-for i, (value, label) in enumerate([('244 $', 'mittlerer Fehler des besten Modells (Random Forest) auf neuen Inseraten'),
-                                    ('−54 %', 'Fehler im Vergleich zur Baseline'),
+for i, (value, label) in enumerate([('480 $', 'RMSE des besten Modells (Random Forest) auf neuen Inseraten'),
+                                    ('−47 %', 'Fehler im Vergleich zur Baseline'),
                                     ('Leak-frei', 'Preistext und price_display entfernt; eine Pipeline, nur auf Trainingsdaten angepasst')]):
     x = 0.8 + i * 4.05
     rect(s, x, 2.6, 3.8, 2.6, RGBColor(0x1F, 0x3A, 0x60), radius=0.06)
@@ -597,7 +598,7 @@ text(s, 0.8, 5.6, 11.5, 0.5, 'Notebook, Daten und Folien: github.com/Foxi186/Mac
 tracker(s, 7, dark=True)
 page_number(s, n, dark=True)
 notes(s, 'Florian Andreas Knaak', """
-Zusammengefasst: ein mittlerer Fehler von 244 Dollar mit dem Random Forest, 54 Prozent besser als die Baseline, und kein Data Leakage.
+Zusammengefasst: ein RMSE von 480 Dollar mit dem Random Forest, 47 Prozent besser als die Baseline, und kein Data Leakage.
 Danke für eure Aufmerksamkeit. Wir beantworten gern eure Fragen und können jeden Teil des Notebooks live ausführen.
 """)
 
@@ -629,11 +630,11 @@ attr = [
     ('category', 'Art der Kleinanzeige', 'nominal', 'gefiltert, dann gestrichen'),
     ('title / body', 'Titel / Beschreibung', 'Text', 'gestrichen (enthält Preis)'),
     ('amenities', 'Liste mit 27 Ausstattungsmerkmalen', 'nominal, mehrwertig', '27 Flags + Anzahl'),
-    ('bathrooms / bedrooms', 'Anzahl Bäder / Schlafzimmer', 'numerisch', 'Feature'),
+    ('bathrooms / bedrooms', 'Anzahl Bäder / Schlafzimmer', 'numerisch', 'Feature (Zeilen mit Lücken entfernt)'),
     ('currency / fee', 'immer USD / immer No', 'nominal', 'gestrichen (konstant)'),
     ('has_photo', 'No / Thumbnail / Yes', 'ordinal', 'One-Hot'),
     ('pets_allowed', 'Cats, Dogs, beide, fehlend', 'nominal', 'One-Hot + „Not specified“'),
-    ('price', 'Monatsmiete in USD', 'numerisch', 'ZIELGRÖSSE (log)'),
+    ('price', 'Monatsmiete in USD', 'numerisch', 'ZIELGRÖSSE'),
     ('price_display', 'Preis als Text', 'Text', 'gestrichen (Leakage)'),
     ('price_type', 'Monthly / Weekly', 'nominal', 'gefiltert, dann gestrichen'),
     ('square_feet', 'Wohnfläche', 'numerisch', 'log_sqft'),
@@ -683,7 +684,7 @@ picture(s, '08_amenities.png', 0.6, 1.25, w=6.0, h=5.55)
 picture(s, '02_missing_values.png', 6.9, 2.0, w=5.85, h=3.8)
 
 # B5 Ausreißer + Regel
-s = backup('Ausreißer und die Plausibilitätsregel', 2, 'Nils Gall', """
+s = backup('Ausreißer und die Plausibilitätsregel', 3, 'Nils Gall', """
 Boxplots auf Log-Skala. 98 Prozent der Inserate kosten zwischen 0,60 und 5,90 Dollar pro Quadratfuß. Wir entfernen nur Inserate unter 0,25 oder über 15 Dollar pro Quadratfuß, weit außerhalb des Bereichs von 0,1 bis 99,9 Prozent. Das betrifft 4 eindeutig falsche Inserate. Der Preis pro Quadratfuß nutzt die Zielgröße, deshalb verwenden wir ihn nur zum Finden von Datenfehlern, nie als Feature. Teure, aber echte Wohnungen, etwa Häuser mit 6 Schlafzimmern in Montecito, bleiben in den Daten.
 """)
 picture(s, '09_outliers.png', 0.6, 1.3, w=12.1, h=3.6)
@@ -694,44 +695,45 @@ bullets(s, 0.6, 5.0, 12.1, 1.8, [
     'Diskutabel: auch das Testset wird bereinigt; unser Argument: falsche Labels, keine schweren Fälle',
 ], size=14, spacing=3)
 
-# B6 Log-Zielwert
-s = backup('Hilft der Log-Zielwert? 5-fache CV auf den Trainingsdaten', 3, 'Nils Gall', """
-Wir haben die Log-Transformation mit Kreuzvalidierung getestet. Sie hilft der linearen Regression deutlich. Bei kNN und dem Baum bleibt der MAE fast gleich und der RMSE wird etwas schlechter, weil diese Modelle ohnehin echte Preise mitteln. Unsere Hauptmetrik ist der MAE, deshalb nutzen wir den Log-Zielwert für alle Modelle.
+# B6 Vergleich pro Fold
+s = backup('Ist der Vorsprung echt? CV-RMSE pro Fold (Trainingsdaten)', 5, 'Theresia Fischer', """
+Der RMSE der getunten Modelle in jedem der 5 Folds der Kreuzvalidierung. Fold 3 und 5 enthalten mehr Luxuswohnungen und sind für jedes Modell schwerer. Innerhalb jedes Folds ist der Random Forest aber immer das beste Modell, 46 bis 116 Dollar besser als der Baum. Der Vorsprung ist also kein Glück mit den Folds.
 """)
-rows = [('Modell', 'Zielgröße', 'CV-MAE', 'CV-RMSE', 'CV-R²'),
-        ('Lineare Regression', 'price', '371 $', '652 $', '0,54'), ('Lineare Regression', 'log(price)', '323 $', '599 $', '0,61'),
-        ('kNN (k = 5)', 'price', '331 $', '618 $', '0,59'), ('kNN (k = 5)', 'log(price)', '324 $', '620 $', '0,59'),
-        ('Entscheidungsbaum', 'price', '347 $', '684 $', '0,49'), ('Entscheidungsbaum', 'log(price)', '346 $', '688 $', '0,48')]
+rows = [('Fold', 'Random Forest', 'Entscheidungsbaum', 'kNN', 'Lineare Regression'),
+        ('1', '442 $', '506 $', '542 $', '591 $'), ('2', '435 $', '551 $', '547 $', '593 $'), ('3', '581 $', '627 $', '681 $', '708 $'),
+        ('4', '420 $', '505 $', '507 $', '536 $'), ('5', '605 $', '690 $', '705 $', '769 $'),
+        ('Mittel', '497 $', '576 $', '596 $', '639 $')]
 tbl = s.shapes.add_table(len(rows), 5, Inches(1.6), Inches(1.6), Inches(10.1), Inches(4.0)).table
+for j, w in enumerate([1.3, 2.0, 2.6, 1.8, 2.4]):
+    tbl.columns[j].width = Inches(w)
 for i, row in enumerate(rows):
     for j, val in enumerate(row):
         cell = tbl.cell(i, j)
         cell.fill.solid()
-        cell.fill.fore_color.rgb = NAVY if i == 0 else (TINT if row[1] == 'log(price)' else WHITE)
+        cell.fill.fore_color.rgb = NAVY if i == 0 else (TINT if j == 1 else WHITE)
         p = cell.text_frame.paragraphs[0]
         r = p.add_run()
-        r.text = val.replace(' $', ' $')
+        r.text = val.replace(' $', '\u00a0$')
         r.font.name = FONT
         r.font.size = Pt(16)
-        r.font.bold = i == 0
+        r.font.bold = i == 0 or j == 1 or row[0] == 'Mittel'
         r.font.color.rgb = WHITE if i == 0 else INK
 
-# B7 kNN k + Feature Importance
-s = backup('k für kNN wählen · worauf der Wald schaut', 5, 'Theresia Fischer', """
-Links: Validierungsfehler von kNN für verschiedene k. k = 1 ist sehr verrauscht; der Fehler sinkt bis etwa k = 7 bis 10 und bleibt dann flach. Gewichtung nach Abstand ist etwas besser. Rechts: Feature Importances des Random Forest, gemittelt über seine 100 Bäume. Längengrad, Größe und Kalifornien sind die Top 3 und erklären etwa die Hälfte der gesamten Importance, danach folgen Breitengrad, Bäder und Schlafzimmer.
+# B7 kNN k
+s = backup('k für kNN wählen (5-fache CV auf den Trainingsdaten)', 5, 'Theresia Fischer', """
+Validierungs-RMSE von kNN für verschiedene k. k = 1 ist sehr verrauscht, etwa 740 Dollar. Der Fehler sinkt bis k = 7 und steigt dann langsam, weil lokale Preisunterschiede weggemittelt werden. Gewichtung nach Abstand ist für jedes k über 1 etwas besser. Beste Einstellung: k = 7 mit Gewichtung nach Abstand.
 """)
-picture(s, '13_knn_k.png', 0.6, 1.5, w=6.0, h=4.6)
-picture(s, '18_feature_importance.png', 6.9, 1.4, w=5.85, h=4.9)
+picture(s, '13_knn_k.png', 2.2, 1.4, w=8.9, h=5.3)
 
 # B8 Baum
 s = backup('Die ersten drei Ebenen eines Regressionsbaums', 6, 'Theresia Fischer', """
-Ein kleiner Baum mit Tiefe 3, nur zur Erklärung. Der erste Split ist Kalifornien gegen den Rest, dann die Größe, dann Längengrad und Bäder. Die Werte sind mittlere Log-Preise: 6,9 entspricht etwa 1.000 Dollar, 7,6 etwa 2.000 Dollar. Numerische Features sind standardisiert, die Schwellenwerte sind also in Standardabweichungen angegeben.
+Ein kleiner Baum mit Tiefe 3, nur zur Erklärung. Der erste Split ist Kalifornien gegen den Rest, dann die Größe, dann Längengrad und noch einmal die Größe. Die Werte sind mittlere Preise in Dollar. Numerische Features sind standardisiert, die Schwellenwerte sind also in Standardabweichungen angegeben. Rechts trennt der Baum schon zwei Luxusinserate für 25.000 und 19.500 Dollar ab: Mit dem quadratischen Fehler verwendet ein Baum Splits für solche Extremwerte.
 """)
 picture(s, '19_tree_top_levels.png', 0.4, 1.4, w=12.5, h=5.3)
 
 # B9 Fehler pro Segment
 s = backup('Relativer Fehler pro Preissegment (Random Forest, Testset)', 6, 'Florian Andreas Knaak', """
-MAE in Prozent des Median-Preises pro Segment. Das Modell ist dort am genauesten, wo die meisten Daten liegen, zwischen 1.000 und 2.000 Dollar, und am ungenauesten bei Luxuswohnungen über 3.000 Dollar, die es im Mittel um etwa 1.180 Dollar unterschätzt.
+RMSE in Prozent des Median-Preises pro Segment. Das Modell ist dort am genauesten, wo die meisten Daten liegen, zwischen 1.000 und 1.500 Dollar (18 Prozent), und am ungenauesten bei Luxuswohnungen über 3.000 Dollar (47 Prozent), die es im Mittel um etwa 820 Dollar unterschätzt.
 """)
 picture(s, '17_error_by_segment.png', 1.5, 1.35, w=10.3, h=5.35)
 
@@ -747,7 +749,7 @@ card(s, 0.6, 1.5, 5.9, 4.1, 'Andere Arbeiten zu diesem Datensatz',
 card(s, 6.85, 1.5, 5.9, 4.1, 'Grenzen',
      'Daten von 2019: Die Mieten sind seitdem gestiegen, das Modell müsste neu trainiert werden.\n\n'
      'Wohnungen derselben Anlage (gleiche Koordinaten und Grundriss) können in Train und Test landen → leicht optimistisch.\n\n'
-     '4 Zeilen wurden mit einer Regel auf Basis der Zielgröße entfernt (Preis pro sqft).\n\n'
+     '4 Zeilen wurden mit einer Regel auf Basis der Zielgröße entfernt (Preis pro sqft); 114 unvollständige Zeilen entfernt.\n\n'
      '97 % der Inserate stammen von zwei Websites (RentLingo, RentDigs).', heading_color=ORANGE)
 
 prs.save(OUT)

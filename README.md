@@ -19,17 +19,21 @@ We predict the **monthly rent (USD)** of US apartment listings from their attrib
 pd.read_csv('data/apartments_for_rent_classified_10K.csv', sep=';', encoding='cp1252', na_values=['null'])
 ```
 
-## Results (test set, 1,998 listings)
+## Results (test set, 1,975 listings)
 
-| Model | MAE | RMSE | R² |
+Main metric: **RMSE** in dollars (lecture 6), plus R².
+
+| Model | RMSE | R² | RMSE vs. baseline |
 |---|---|---|---|
-| Baseline (median) | $535 | $888 | −0.04 |
-| Linear Regression | $312 | $531 | 0.63 |
-| kNN (k = 7, distance) | $302 | $545 | 0.61 |
-| Decision Tree (depth 15, leaf 5) | $290 | $512 | 0.65 |
-| **Random Forest (100 trees, fully grown)** | **$244** | **$483** | **0.69** |
+| Baseline (mean of the training prices) | $913 | 0.00 | – |
+| Linear Regression | $615 | 0.55 | −33 % |
+| kNN (k = 7, distance) | $558 | 0.63 | −39 % |
+| Decision Tree (depth 15, leaf 5) | $556 | 0.63 | −39 % |
+| **Random Forest (100 trees, fully grown)** | **$480** | **0.72** | **−47 %** |
 
-The Random Forest was selected by 5-fold cross-validation on the training set (CV MAE $253 vs. $311–$323 for the other models). It reduces the mean absolute error by 54 % compared with the baseline.
+The Random Forest was selected by 5-fold cross-validation on the training set (CV RMSE $497 vs. $576–$639 for the other models) and is the best model in each of the 5 folds. On the test set it reduces the RMSE by 47 % compared with the baseline.
+
+Only methods and code patterns from the course (lectures and exercise notebooks e00–e06) are used: `Pipeline` + `ColumnTransformer`, `GridSearchCV` with an RMSE scorer from `make_scorer`, `cross_val_score` / `cross_val_predict`, `mean_squared_error` and `r2_score`.
 
 ## How to run
 
@@ -44,7 +48,7 @@ jupyter notebook rental_price_prediction.ipynb
 
 **Windows note:** create the virtual environment in a short path (e.g. `C:\ml\.venv`). scikit-learn contains files with long names, and installing into a very deep folder can exceed the Windows path limit of 260 characters (`ModuleNotFoundError` inside `sklearn`).
 
-Then run *Kernel → Restart & Run All*. The notebook needs about 2–4 minutes on a laptop. All paths are relative and `random_state=42` is used everywhere. Figures are written to `figures/`.
+Then run *Kernel → Restart & Run All*. The notebook needs about 1 minute on a laptop. All paths are relative and `random_state=42` is used everywhere. Figures are written to `figures/`.
 
 To execute the notebook without opening it:
 
@@ -52,7 +56,7 @@ To execute the notebook without opening it:
 jupyter nbconvert --to notebook --execute --inplace rental_price_prediction.ipynb
 ```
 
-To rebuild the slides from the figures: `python presentation/build_presentation.py`. The PDF was exported with PowerPoint.
+To rebuild the slides from the figures: `python presentation/build_presentation.py` (German version: `build_presentation_de.py`). The PDFs were exported with PowerPoint.
 
 ## Folder structure
 
@@ -78,7 +82,7 @@ To rebuild the slides from the figures: `python presentation/build_presentation.
 | Chapter | Slides | Presenter |
 |---|---|---|
 | 1 Use / Business Case, dataset overview | 1–3 | Simon Fuchs |
-| 2 Nature of the Data | 4–6 | Moritz Schnetzer |
+| 2 Nature of the Data, 3 Data Preparation | 4–6 | Moritz Schnetzer |
 | 4 Data Mining (model overview) | 7 | Nils Gall |
 | 5 Parameter Tuning, three model families compared | 8–10 | Theresia Fischer |
 | 6 Evaluation, 7 Discussion | 11–14 | Florian Andreas Knaak |
