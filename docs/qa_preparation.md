@@ -26,7 +26,7 @@ UCI repository, dataset 555, 10K version. Listings scraped from US classified we
 ## 2. Nature of the Data (Simon)
 
 **Q4. The price is very skewed. Why did you not transform the target?**
-The price is strongly right-skewed (skewness ≈ 14, about 5 % of the listings cost more than $3,000). We kept the price in dollars as the target, so the RMSE is directly in dollars and easy to explain. The lecture uses the log transformation for **input** variables (lecture 6), so we log-transformed the size (`log_sqft`), not the price. The consequence: expensive apartments have a large influence on the squared error, and the errors are largest there (see Q28). We show this openly with the error per price segment.
+The price is strongly right-skewed (mean $1,486 vs. median $1,270; about 5 % of the listings cost more than $3,000). We kept the price in dollars as the target, so the RMSE is directly in dollars and easy to explain. The lecture uses the log transformation for **input** variables (lecture 6), so we log-transformed the size (`log_sqft`), not the price. The consequence: expensive apartments have a large influence on the squared error, and the errors are largest there (see Q28). We show this openly with the error per price segment.
 
 **Q5. How did you handle missing values?**
 `pets_allowed` (42 %) and `amenities` (35 %): missing means "not specified" → own category "Not specified" / zero amenities, no rows removed. 66 placeholder coordinates were set to missing first. Then the 114 listings (about 1 %) with missing `bathrooms`, `bedrooms`, coordinates or `state` were removed with `dropna`. Removing rows is a fixed rule, not a statistic learned from the data, so it does not leak information from the test set.
@@ -44,7 +44,7 @@ Price per square foot is never a feature, so the model cannot use it. We used it
 There are no classes, but the target distribution is imbalanced: few listings above $3,000 (87 of 1,975 in the test set, ≈ 4 %). Because RMSE squares the errors, these rare cases count a lot, and the errors are largest there. That is why we also report the error per price segment. Geographically, Texas and California have the most listings.
 
 **Q10. What are interesting patterns in the data?**
-Size is the strongest single driver (log-log correlation 0.48). Location matters a lot (median rent CA ≈ $2,400 vs. KY ≈ $780). Studios are more expensive than 1-bedroom flats in the median, because most studios are in expensive cities (confounding by location). Some amenities (elevator, wood floors) go along with higher rents, others (playground, tennis) with lower rents. These are correlations, not causes.
+Size is the strongest single driver (clear upward trend in the log-log scatter plot). Location matters a lot (median rent CA ≈ $2,400 vs. KY ≈ $780). Studios are more expensive than 1-bedroom flats in the median, because most studios are in expensive cities (confounding by location). Some amenities (elevator, wood floors) go along with higher rents, others (playground, tennis) with lower rents. These are correlations, not causes.
 
 ## 3. Preprocessing and Transformation (Simon)
 
@@ -64,7 +64,7 @@ It has 1,574 values, many with only 1–2 listings. One-hot encoding would creat
 They contain the price (leakage), and text mining is outside the course. With the price removed, words like "luxury" or "renovated" could be useful features (next step).
 
 **Q16. Why shuffle? `train_test_split` already does that.**
-Yes. We point it out because the file is sorted by `square_feet` (rank correlation between row number and size 0.9999). `GridSearchCV` and `cross_val_score` with `cv=5` split the data into 5 folds in the given order without shuffling. That is fine for us because `train_test_split` has already shuffled the training data. Without this, one fold would contain only large apartments and the results would be misleading.
+Yes. We point it out because the file is sorted by `square_feet` (the scatter plot of row number vs. size shows a rising line). `GridSearchCV` and `cross_val_score` with `cv=5` split the data into 5 folds in the given order without shuffling. That is fine for us because `train_test_split` has already shuffled the training data. Without this, one fold would contain only large apartments and the results would be misleading.
 
 ## 4. Data Mining (Simon)
 
@@ -124,7 +124,7 @@ The RMSE varies a lot between folds (from $420 to $605 for the forest), because 
 The Random Forest (test RMSE $480, R² 0.72). Like a single tree it learns non-linear combinations such as size × location. But a single deep tree is unstable (high variance); the forest averages 100 different trees, so their errors partly cancel. The lead is clear: $79 better than the next model in cross-validation, best in all 5 folds, and $76 better than the tree on the test set. Downside: 100 trees cannot be explained step by step like one tree.
 
 **Q26a. Which features matter most?**
-The small tree of depth 3 (backup slide) shows it: the first split is California vs. the rest of the USA, then the size (`log_sqft`), then longitude (east vs. west) and size again. This agrees with the data exploration: size has the highest correlation with the price, and location explains the large differences between states. We did not compute an importance ranking for the whole forest, because that is not part of the course.
+The small tree of depth 3 (backup slide) shows it: the first split is California vs. the rest of the USA, then the size (`log_sqft`), then longitude (east vs. west) and size again. This agrees with the data exploration: size shows the clearest trend with the price in the scatter plots, and location explains the large differences between states. We did not compute an importance ranking for the whole forest, because that is not part of the course.
 
 **Q27. Why is the test error lower than the CV error?**
 Test RMSE $480 vs. CV RMSE $497. Mostly chance: the test set happens to contain fewer extreme prices (the baseline RMSE is $913 on the test set vs. $958 on the training set). The difference is small compared with the variation between the CV folds ($420–$605). Also, the final models are trained on 100 % of the training data instead of 80 %.
